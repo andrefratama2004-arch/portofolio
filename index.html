@@ -21,7 +21,7 @@
   />
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="style.css?v=20261206b" />
+  <link rel="stylesheet" href="style.css?v=20261206c" />
 </head>
 <body>
   <!-- Garis indikator progress scroll -->
@@ -94,7 +94,7 @@
 
           <div class="hero-stats">
             <div class="stat-item">
-              <span class="stat-number">9+</span>
+              <span class="stat-number">10+</span>
               <span class="stat-label">Proyek Dibuat</span>
             </div>
             <div class="stat-divider"></div>
@@ -347,6 +347,43 @@
 
         <!-- Daftar Proyek dari Workspace -->
         <div class="projects-grid" id="projectsGrid">
+          <!-- Photobox Studio (Live Demo - TypeScript) -->
+          <article class="project-card card reveal" data-category="web" data-project="photobox" tabindex="0">
+            <div class="project-thumb thumb-pink">
+              <span class="project-badge badge-live">Live Web App</span>
+              <div class="thumb-mockup mockup-photobox" aria-hidden="true">
+                <div class="pb-strip">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <div class="pb-caption">PHOTOBOX</div>
+                </div>
+                <div class="pb-pill">12 TEMPLATES</div>
+              </div>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Photobox Studio — Strip Foto Estetik</h3>
+              <p class="project-desc">
+                Photobox online berbasis TypeScript dengan kamera live, timer 3-2-1 otomatis,
+                12 template bingkai, 5 layout, 6 filter warna, &amp; stiker 100% lokal di browser.
+              </p>
+              <div class="project-tech">
+                <span>TypeScript</span>
+                <span>12 Templates</span>
+                <span>5 Layouts</span>
+                <span>CSP Strict</span>
+              </div>
+              <div class="project-links">
+                <a href="apps/photobox-studio/" target="_blank" rel="noopener" class="project-link">
+                  Live Demo &rarr;
+                </a>
+                <button type="button" class="project-link secondary project-detail-btn" data-project="photobox">
+                  Lihat Detail
+                </button>
+              </div>
+            </div>
+          </article>
+
           <!-- Proyek #3: CVPro ATS (Live Demo) -->
           <article class="project-card card reveal" data-category="web" data-project="cvats" tabindex="0">
             <div class="project-thumb thumb-cv">
@@ -812,6 +849,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261206b"></script>
+  <script src="script.js?v=20261206c"></script>
 </body>
 </html>

@@ -1003,6 +1003,62 @@ img {
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(99, 102, 241, 0.24), rgba(15, 23, 42, 0.92));
 }
 
+.thumb-pink {
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.28), rgba(129, 140, 248, 0.24), rgba(15, 23, 42, 0.92));
+}
+
+.mockup-photobox {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.pb-strip {
+  width: 82px;
+  padding: 8px 8px 10px;
+  border-radius: 10px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
+  transform: rotate(-4deg);
+}
+
+.pb-strip span {
+  height: 24px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #1e293b, #334155);
+}
+
+.pb-strip span:nth-child(2) {
+  background: linear-gradient(135deg, #312e81, #4c1d95);
+}
+
+.pb-caption {
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.48rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #0f172a;
+  margin-top: 2px;
+}
+
+.pb-pill {
+  position: absolute;
+  right: -34px;
+  bottom: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #060913;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f472b6, #38bdf8);
+  box-shadow: 0 6px 16px rgba(244, 114, 182, 0.45);
+}
+
 .thumb-cv {
   background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(16, 185, 129, 0.22), rgba(15, 23, 42, 0.94));
 }

@@ -609,6 +609,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 11. Modal Detail Proyek
   const projectData = {
+    photobox: {
+      badge: "Live Web App · TypeScript",
+      title: "Photobox Studio — Strip Foto Estetik",
+      desc: "Aplikasi web photobox studio yang dibangun menggunakan TypeScript dengan kamera live, timer 3-2-1 otomatis, efek flash & suara shutter, 12 template bingkai estetik, 5 tata letak, 6 filter warna, dan stiker dekorasi.",
+      features: [
+        "Dibangun dengan TypeScript strict & 100% privasi lokal (CSP connect-src 'none', kamera otomatis mati saat tab ditutup)",
+        "12 template bingkai (Minimalist, Obsidian, Retro Film 35mm, Papan Catur Korea, Matcha, Sakura, Cyber Neon, Galaxy, Sunset Y2K, Comic Pop Art, Washi Tape, Koran Vintage)",
+        "5 tata letak (Strip 4, Grid 2×2, Kolase 1+3, Film 3, Polaroid 2) + 6 pilihan stiker & 6 filter warna live",
+        "Mendukung jepret otomatis dengan kamera maupun upload foto dari galeri, langsung unduh PNG tajam",
+      ],
+      tech: ["TypeScript", "12 Templates", "5 Layouts", "CSP Strict"],
+      demoUrl: "apps/photobox-studio/",
+    },
     cvats: {
       badge: "Live Web App",
       title: "CVPro ATS — Pembuat CV & Resume Profesional",
