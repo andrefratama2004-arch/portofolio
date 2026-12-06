@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Andre Fratama — Web &amp; Mobile Developer</title>
+  <meta
+    name="description"
+    content="Portofolio pribadi Andre Fratama — Web & Mobile App Developer dari Kampar, Riau. Berisi karya website dan aplikasi mobile (APK) yang bermanfaat."
+  />
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Efek cahaya latar belakang halus -->
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="#hero" class="logo">
+        <span class="logo-dot"></span>
+        <span>andrefratama<span class="accent">.dev</span></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Navigasi utama">
+        <a href="#tentang" class="nav-link">Tentang</a>
+        <a href="#keahlian" class="nav-link">Keahlian</a>
+        <a href="#proyek" class="nav-link">Proyek</a>
+        <a href="#kontak" class="nav-link nav-cta">Kontak</a>
+      </nav>
+
+      <button
+        class="menu-toggle"
+        id="menuToggle"
+        aria-label="Buka menu navigasi"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO SECTION ================= -->
+    <section class="hero" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <div class="status-badge">
+            <span class="status-pulse"></span>
+            <!-- GANTI: Status ketersediaan kamu -->
+            Terbuka untuk kolaborasi &amp; proyek baru
+          </div>
+
+          <h1 class="hero-title hero-display">
+            <span class="hero-name-solid">ANDRE</span>
+            <span class="hero-name-outline">FRATAMA</span>
+          </h1>
+
+          <p class="hero-role">
+            <span class="mono-prefix">&gt;_</span>
+            <span id="typingRole">Web &amp; Mobile App Developer</span>
+            <span class="cursor" aria-hidden="true">|</span>
+          </p>
+
+          <!-- GANTI: Bio singkat 2-3 kalimat tentang kamu -->
+          <p class="hero-desc">
+            Saya merancang dan membangun website serta aplikasi mobile (APK)
+            yang ringan, rapi, dan bermanfaat nyata untuk membantu aktivitas
+            banyak orang sehari-hari.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#proyek" class="btn btn-primary">Lihat Proyek</a>
+            <a href="#kontak" class="btn btn-secondary">Hubungi Saya</a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <span class="stat-number">6+</span>
+              <span class="stat-label">Proyek Dibuat</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-number">Web &amp; APK</span>
+              <span class="stat-label">Fokus Utama</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-number">Riau</span>
+              <span class="stat-label">Domisili</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu ID Lanyard 3D Interaktif (Fisika Tali Bebas) -->
+        <div class="hero-visual reveal">
+          <div class="lanyard-stage" id="lanyardStage" aria-label="Kartu ID interaktif Andre Fratama">
+            <!-- Tali Lanyard SVG Dinamis (bisa melengkung, kendor saat diangkat, dan tegang saat diayun) -->
+            <svg class="lanyard-svg" id="lanyardSvg" aria-hidden="true">
+              <defs>
+                <linearGradient id="strapGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0b1120" />
+                  <stop offset="50%" stop-color="#1e293b" />
+                  <stop offset="100%" stop-color="#0b1120" />
+                </linearGradient>
+              </defs>
+              <path class="lanyard-path-shadow" id="lanyardPathShadow" d="" />
+              <path class="lanyard-path-body" id="lanyardPathBody" d="" />
+              <path class="lanyard-path-accent" id="lanyardPathAccent" d="" />
+            </svg>
+
+            <!-- Rig Kartu + Pengait yang menempel di ujung tali -->
+            <div class="lanyard-rig" id="lanyardRig">
+              <!-- Pengait Logam Solid (bebas kedip) -->
+              <div class="lanyard-clasp" aria-hidden="true">
+                <span class="clasp-cap"></span>
+                <span class="clasp-neck"></span>
+              </div>
+
+              <!-- Kartu ID 3D Full-Photo -->
+              <div class="id-card" id="idCard" tabindex="0">
+                <!-- Foto Full-Bleed di seluruh kartu -->
+                <img
+                  src="assets/andre-portrait.jpg"
+                  alt="Foto profil Andre Fratama"
+                  class="id-card-photo"
+                  draggable="false"
+                />
+
+                <!-- Overlay gradasi bawah agar teks tajam & mudah dibaca -->
+                <div class="id-card-scrim" aria-hidden="true"></div>
+                <div class="id-card-glare" id="idCardGlare" aria-hidden="true"></div>
+
+                <!-- Header Kartu -->
+                <div class="id-card-header">
+                  <div class="id-card-slot" aria-hidden="true"></div>
+                  <div class="id-card-top">
+                    <span class="id-card-tag">
+                      <span class="id-card-live-dot" aria-hidden="true"></span>
+                      DEV PASS
+                    </span>
+                    <span class="id-card-slashes">///</span>
+                  </div>
+                </div>
+
+                <!-- Identitas di Bagian Bawah Kartu -->
+                <div class="id-card-bottom">
+                  <div class="id-card-identity">
+                    <div class="id-card-name">ANDRE <span>FRATAMA</span></div>
+                    <div class="id-card-role">WEB &amp; MOBILE DEVELOPER</div>
+                  </div>
+
+                  <div class="id-card-chips">
+                    <span>Kampar, Riau</span>
+                    <span>andrefratama.dev</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TENTANG SAYA ================= -->
+    <section class="section" id="tentang">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">01 / Tentang Saya</span>
+          <h2 class="section-title">Mengenal Lebih Dekat</h2>
+        </div>
+
+        <div class="about-grid">
+          <!-- Foto Interaktif Henshin Reveal (Arahkan kursor untuk berubah jadi Kamen Rider) -->
+          <div class="about-photo-card card reveal">
+            <div
+              class="henshin-stage"
+              id="henshinStage"
+              role="button"
+              tabindex="0"
+              aria-label="Foto Andre Fratama — arahkan kursor atau klik untuk berubah menjadi Kamen Rider"
+            >
+              <!-- Layer Bawah: Foto Asli Andre -->
+              <img
+                src="assets/andre-portrait.jpg"
+                alt="Andre Fratama"
+                class="henshin-img henshin-base"
+                draggable="false"
+              />
+
+              <!-- Layer Atas: Versi Kamen Rider yang terungkap mengikuti kursor -->
+              <img
+                src="assets/andre-kamen-rider.jpg"
+                alt="Andre Fratama versi Kamen Rider"
+                class="henshin-img henshin-rider"
+                id="henshinRider"
+                draggable="false"
+              />
+
+              <!-- Efek cincin energi scanner mengikuti kursor -->
+              <div class="henshin-ring" id="henshinRing" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- Bio & Keunggulan -->
+          <div class="about-right">
+            <div class="about-text card reveal">
+              <p>
+                Saya <strong>Andre Fratama</strong>, seorang Web &amp; Mobile Developer dari
+                <strong>Kampar, Riau</strong> yang suka mengubah kebutuhan sehari-hari menjadi
+                solusi digital yang sederhana, rapi, dan mudah digunakan.
+              </p>
+              <p>
+                Saya berpengalaman membangun berbagai <strong>website</strong> (mulai dari
+                sistem informasi sekolah, pesantren digital, portal instansi, hingga game edukasi)
+                serta <strong>aplikasi Android (APK)</strong> menggunakan React Native &amp; Expo
+                yang terintegrasi dengan backend PHP/Laravel dan Node.js.
+              </p>
+            </div>
+
+            <div class="about-highlights">
+              <div class="highlight-card card reveal">
+                <div class="highlight-icon">⚡</div>
+                <h3>Cepat &amp; Ringan</h3>
+                <p>Mengutamakan performa agar nyaman dibuka dari HP maupun laptop.</p>
+              </div>
+              <div class="highlight-card card reveal">
+                <div class="highlight-icon">📱</div>
+                <h3>Mobile-First</h3>
+                <p>Tampilan responsif dan ramah jari untuk penggunaan harian.</p>
+              </div>
+              <div class="highlight-card card reveal">
+                <div class="highlight-icon">🎯</div>
+                <h3>Tepat Guna</h3>
+                <p>Desain simpel tanpa ribet agar langsung menyelesaikan masalah pengguna.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= KEAHLIAN ================= -->
+    <section class="section" id="keahlian">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">02 / Keahlian</span>
+          <h2 class="section-title">Teknologi yang Saya Gunakan</h2>
+        </div>
+
+        <div class="skills-grid">
+          <div class="skill-group card reveal">
+            <h3>Frontend Web</h3>
+            <div class="skill-tags">
+              <span class="skill-tag">HTML5</span>
+              <span class="skill-tag">CSS3</span>
+              <span class="skill-tag">JavaScript</span>
+              <span class="skill-tag">Responsive Design</span>
+              <span class="skill-tag">Vite</span>
+            </div>
+          </div>
+
+          <div class="skill-group card reveal">
+            <h3>Mobile App (APK)</h3>
+            <div class="skill-tags">
+              <span class="skill-tag">React Native</span>
+              <span class="skill-tag">Expo</span>
+              <span class="skill-tag">TypeScript</span>
+              <span class="skill-tag">Android Build</span>
+            </div>
+          </div>
+
+          <div class="skill-group card reveal">
+            <h3>Backend &amp; Database</h3>
+            <div class="skill-tags">
+              <span class="skill-tag">PHP</span>
+              <span class="skill-tag">Laravel</span>
+              <span class="skill-tag">Node.js</span>
+              <span class="skill-tag">MySQL</span>
+              <span class="skill-tag">REST API</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROYEK ================= -->
+    <section class="section" id="proyek">
+      <div class="container">
+        <div class="section-header projects-header reveal">
+          <div>
+            <span class="section-tag">03 / Portofolio Karya</span>
+            <h2 class="section-title">Proyek Pilihan</h2>
+          </div>
+
+          <!-- Filter Kategori Proyek -->
+          <div class="filter-tabs" role="tablist" aria-label="Filter kategori proyek">
+            <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">
+              Semua
+            </button>
+            <button class="filter-btn" data-filter="web" role="tab" aria-selected="false">
+              Web
+            </button>
+            <button class="filter-btn" data-filter="apk" role="tab" aria-selected="false">
+              APK
+            </button>
+          </div>
+        </div>
+
+        <!-- Daftar Proyek dari Workspace -->
+        <div class="projects-grid" id="projectsGrid">
+          <!-- Proyek 1: Pontren & Mobile Santri -->
+          <article class="project-card card reveal" data-category="apk">
+            <div class="project-thumb thumb-emerald">
+              <span class="project-badge">Web &amp; APK</span>
+              <span class="thumb-emoji">🕌</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Pesantren Digital (Pontren &amp; Mobile Santri)</h3>
+              <p class="project-desc">
+                Sistem informasi manajemen pesantren digital yang terintegrasi dengan
+                aplikasi mobile santri untuk memudahkan akses data dan aktivitas harian.
+              </p>
+              <div class="project-tech">
+                <span>React Native</span>
+                <span>Expo</span>
+                <span>Web</span>
+                <span>MySQL</span>
+              </div>
+              <div class="project-links">
+                <a href="#kontak" class="project-link">Tanya Demo &rarr;</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Proyek 2: Radar Mesin Waktu -->
+          <article class="project-card card reveal" data-category="apk">
+            <div class="project-thumb thumb-indigo">
+              <span class="project-badge">Android APK</span>
+              <span class="thumb-emoji">🧭</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Radar Mesin Waktu &amp; API</h3>
+              <p class="project-desc">
+                Aplikasi mobile berbasis lokasi/zona yang dibangun dengan Expo &amp; TypeScript,
+                terhubung dengan backend API khusus untuk pengelolaan data zona secara dinamis.
+              </p>
+              <div class="project-tech">
+                <span>Expo</span>
+                <span>TypeScript</span>
+                <span>Node.js</span>
+                <span>PHP API</span>
+              </div>
+              <div class="project-links">
+                <a href="#kontak" class="project-link">Tanya Demo &rarr;</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Proyek 3: Radio Tekkomdik & Mobile JB Radio -->
+          <article class="project-card card reveal" data-category="apk">
+            <div class="project-thumb thumb-cyan">
+              <span class="project-badge">Web &amp; APK</span>
+              <span class="thumb-emoji">📻</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Tekkomdik Radio &amp; Mobile JB Radio</h3>
+              <p class="project-desc">
+                Platform siaran radio digital berbasis web dan aplikasi mobile yang
+                dikembangkan menggunakan Node.js dan Laravel untuk pendengar lintas perangkat.
+              </p>
+              <div class="project-tech">
+                <span>Node.js</span>
+                <span>Laravel</span>
+                <span>Mobile App</span>
+              </div>
+              <div class="project-links">
+                <a href="#kontak" class="project-link">Tanya Demo &rarr;</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Proyek 4: Portal & Chatbot Tekkomdik -->
+          <article class="project-card card reveal" data-category="web">
+            <div class="project-thumb thumb-purple">
+              <span class="project-badge">Web App</span>
+              <span class="thumb-emoji">🤖</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Portal &amp; Chatbot Tekkomdik</h3>
+              <p class="project-desc">
+                Aplikasi web portal layanan informasi yang dilengkapi fitur chatbot interaktif
+                serta panel admin untuk membantu menjawab pertanyaan pengguna secara cepat.
+              </p>
+              <div class="project-tech">
+                <span>Laravel</span>
+                <span>PHP</span>
+                <span>Chatbot</span>
+                <span>REST API</span>
+              </div>
+              <div class="project-links">
+                <a href="#kontak" class="project-link">Tanya Demo &rarr;</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Proyek 5: Perpustakaan SD -->
+          <article class="project-card card reveal" data-category="web">
+            <div class="project-thumb thumb-amber">
+              <span class="project-badge">Web App</span>
+              <span class="thumb-emoji">📚</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Sistem Perpustakaan SD</h3>
+              <p class="project-desc">
+                Aplikasi web pengelolaan perpustakaan sekolah dasar mencakup pendataan buku,
+                data siswa, transaksi peminjaman, pengembalian, serta dashboard admin.
+              </p>
+              <div class="project-tech">
+                <span>PHP</span>
+                <span>MySQL</span>
+                <span>HTML &amp; CSS</span>
+              </div>
+              <div class="project-links">
+                <a href="#kontak" class="project-link">Tanya Demo &rarr;</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Proyek 6: Game Edukasi -->
+          <article class="project-card card reveal" data-category="web">
+            <div class="project-thumb thumb-rose">
+              <span class="project-badge">Web Game</span>
+              <span class="thumb-emoji">🎮</span>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Game Edukasi Interaktif</h3>
+              <p class="project-desc">
+                Permainan edukasi berbasis web yang ringan dan langsung bisa dimainkan di
+                browser untuk membuat proses belajar menjadi lebih seru dan interaktif.
+              </p>
+              <div class="project-tech">
+                <span>HTML5</span>
+                <span>CSS3</span>
+                <span>JavaScript</span>
+              </div>
+              <div class="project-links">
+                <a href="#kontak" class="project-link">Tanya Demo &rarr;</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= KONTAK ================= -->
+    <section class="section" id="kontak">
+      <div class="container">
+        <div class="contact-box card reveal">
+          <span class="section-tag">04 / Kontak</span>
+          <h2 class="section-title">Mari Berkolaborasi</h2>
+          <p class="contact-desc">
+            Punya ide proyek, ingin diskusi, atau tertarik bekerja sama?
+            Jangan ragu untuk menghubungi saya lewat email atau media sosial di bawah.
+          </p>
+
+          <div class="email-copy-row">
+            <code class="email-text" id="emailText">andrefratama2004@gmail.com</code>
+            <button
+              class="btn btn-primary btn-sm"
+              id="copyEmailBtn"
+              data-email="andrefratama2004@gmail.com"
+              type="button"
+            >
+              Salin Email
+            </button>
+          </div>
+
+          <div class="social-links">
+            <a
+              href="https://github.com/andrefratama2004-arch"
+              target="_blank"
+              rel="noopener"
+              class="social-pill"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20melihat%20portofolio%20kamu."
+              target="_blank"
+              rel="noopener"
+              class="social-pill"
+            >
+              WhatsApp (0852-5918-6322)
+            </a>
+            <a href="mailto:andrefratama2004@gmail.com" class="social-pill">Kirim Email</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>&copy; <span id="yearNow"></span> Andre Fratama. Dibuat dengan HTML, CSS, &amp; JavaScript.</p>
+      <a href="#hero" class="back-top">Kembali ke atas &uarr;</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
