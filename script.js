@@ -609,6 +609,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 11. Modal Detail Proyek
   const projectData = {
+    ttd: {
+      badge: "Live Web App · Proyek #2",
+      title: "TTD Digital — Tanda Tangan PNG Transparan",
+      desc: "Alat web untuk membuat tanda tangan digital yang halus dan tajam (mode tulis tangan dengan efek tekanan pulpen maupun mode ketik kaligrafi), otomatis terpotong rapi (auto-crop) dan siap ditempel ke Word atau PDF.",
+      features: [
+        "100% privasi lokal (CSP connect-src 'none'), tanpa upload server & otomatis hapus memori saat tab ditutup",
+        "Mode Tulis Tangan (mouse/touchpad/HP/stylus) dengan kurva Bezier halus + Undo/Redo",
+        "Mode Ketik Nama dengan 4 pilihan gaya tanda tangan kaligrafi",
+        "Auto-crop ruang kosong otomatis & export PNG transparan HiDPI atau SVG vektor",
+      ],
+      tech: ["HTML5 Canvas", "HiDPI PNG", "SVG Export", "CSP Strict"],
+      demoUrl: "apps/ttd-digital/",
+    },
     watermark: {
       badge: "Live Web App · Proyek #1",
       title: "Watermark Aman — KTP & Dokumen Digital",
