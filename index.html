@@ -20,9 +20,12 @@
     rel="stylesheet"
   />
 
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Garis indikator progress scroll -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   <!-- Efek cahaya latar belakang halus -->
   <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
@@ -252,6 +255,26 @@
             </div>
           </div>
         </div>
+
+        <!-- Pendidikan & Perjalanan -->
+        <div class="journey-strip reveal">
+          <div class="journey-card card">
+            <span class="journey-badge">Pendidikan</span>
+            <h3>Universitas Nahdlatul Ulama Yogyakarta</h3>
+            <p>
+              Menempuh pendidikan tinggi di <strong>UNU Yogyakarta</strong> sambil aktif
+              mengembangkan proyek nyata di bidang pengembangan website dan aplikasi mobile.
+            </p>
+          </div>
+          <div class="journey-card card">
+            <span class="journey-badge">Pengalaman Proyek</span>
+            <h3>Web &amp; Mobile App Builder</h3>
+            <p>
+              Membangun solusi digital untuk lembaga pendidikan, pesantren, layanan instansi
+              (Tekkomdik), hingga aplikasi Android (APK) berbasis React Native &amp; Expo.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -325,10 +348,18 @@
         <!-- Daftar Proyek dari Workspace -->
         <div class="projects-grid" id="projectsGrid">
           <!-- Proyek 1: Pontren & Mobile Santri -->
-          <article class="project-card card reveal" data-category="apk">
+          <article class="project-card card reveal" data-category="apk" data-project="pontren" tabindex="0">
             <div class="project-thumb thumb-emerald">
               <span class="project-badge">Web &amp; APK</span>
-              <span class="thumb-emoji">🕌</span>
+              <div class="thumb-mockup mockup-phone" aria-hidden="true">
+                <div class="mockup-notch"></div>
+                <div class="mockup-bar w-60"></div>
+                <div class="mockup-cards">
+                  <span></span><span></span>
+                </div>
+                <div class="mockup-bar w-80"></div>
+                <div class="mockup-bar w-45"></div>
+              </div>
             </div>
             <div class="project-body">
               <h3 class="project-title">Pesantren Digital (Pontren &amp; Mobile Santri)</h3>
@@ -343,16 +374,30 @@
                 <span>MySQL</span>
               </div>
               <div class="project-links">
-                <a href="#kontak" class="project-link">Tanya Demo &rarr;</a>
+                <button type="button" class="project-link project-detail-btn" data-project="pontren">
+                  Lihat Detail &rarr;
+                </button>
+                <a
+                  href="https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20tertarik%20melihat%20demo%20proyek%20Pesantren%20Digital%20(Pontren)."
+                  target="_blank"
+                  rel="noopener"
+                  class="project-link secondary"
+                >
+                  Tanya Demo
+                </a>
               </div>
             </div>
           </article>
 
           <!-- Proyek 2: Radar Mesin Waktu -->
-          <article class="project-card card reveal" data-category="apk">
+          <article class="project-card card reveal" data-category="apk" data-project="radar" tabindex="0">
             <div class="project-thumb thumb-indigo">
               <span class="project-badge">Android APK</span>
-              <span class="thumb-emoji">🧭</span>
+              <div class="thumb-mockup mockup-radar" aria-hidden="true">
+                <div class="radar-ring r1"></div>
+                <div class="radar-ring r2"></div>
+                <div class="radar-dot"></div>
+              </div>
             </div>
             <div class="project-body">
               <h3 class="project-title">Radar Mesin Waktu &amp; API</h3>
@@ -367,16 +412,28 @@
                 <span>PHP API</span>
               </div>
               <div class="project-links">
-                <a href="#kontak" class="project-link">Tanya Demo &rarr;</a>
+                <button type="button" class="project-link project-detail-btn" data-project="radar">
+                  Lihat Detail &rarr;
+                </button>
+                <a
+                  href="https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20tertarik%20melihat%20demo%20proyek%20Radar%20Mesin%20Waktu."
+                  target="_blank"
+                  rel="noopener"
+                  class="project-link secondary"
+                >
+                  Tanya Demo
+                </a>
               </div>
             </div>
           </article>
 
           <!-- Proyek 3: Radio Tekkomdik & Mobile JB Radio -->
-          <article class="project-card card reveal" data-category="apk">
+          <article class="project-card card reveal" data-category="apk" data-project="radio" tabindex="0">
             <div class="project-thumb thumb-cyan">
               <span class="project-badge">Web &amp; APK</span>
-              <span class="thumb-emoji">📻</span>
+              <div class="thumb-mockup mockup-wave" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
             </div>
             <div class="project-body">
               <h3 class="project-title">Tekkomdik Radio &amp; Mobile JB Radio</h3>
@@ -390,16 +447,33 @@
                 <span>Mobile App</span>
               </div>
               <div class="project-links">
-                <a href="#kontak" class="project-link">Tanya Demo &rarr;</a>
+                <button type="button" class="project-link project-detail-btn" data-project="radio">
+                  Lihat Detail &rarr;
+                </button>
+                <a
+                  href="https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20tertarik%20melihat%20demo%20proyek%20Tekkomdik%20Radio."
+                  target="_blank"
+                  rel="noopener"
+                  class="project-link secondary"
+                >
+                  Tanya Demo
+                </a>
               </div>
             </div>
           </article>
 
           <!-- Proyek 4: Portal & Chatbot Tekkomdik -->
-          <article class="project-card card reveal" data-category="web">
+          <article class="project-card card reveal" data-category="web" data-project="chatbot" tabindex="0">
             <div class="project-thumb thumb-purple">
               <span class="project-badge">Web App</span>
-              <span class="thumb-emoji">🤖</span>
+              <div class="thumb-mockup mockup-browser" aria-hidden="true">
+                <div class="mockup-dots"><i></i><i></i><i></i></div>
+                <div class="mockup-chat">
+                  <div class="chat-b left"></div>
+                  <div class="chat-b right"></div>
+                  <div class="chat-b left short"></div>
+                </div>
+              </div>
             </div>
             <div class="project-body">
               <h3 class="project-title">Portal &amp; Chatbot Tekkomdik</h3>
@@ -414,16 +488,31 @@
                 <span>REST API</span>
               </div>
               <div class="project-links">
-                <a href="#kontak" class="project-link">Tanya Demo &rarr;</a>
+                <button type="button" class="project-link project-detail-btn" data-project="chatbot">
+                  Lihat Detail &rarr;
+                </button>
+                <a
+                  href="https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20tertarik%20melihat%20demo%20proyek%20Portal%20%26%20Chatbot%20Tekkomdik."
+                  target="_blank"
+                  rel="noopener"
+                  class="project-link secondary"
+                >
+                  Tanya Demo
+                </a>
               </div>
             </div>
           </article>
 
           <!-- Proyek 5: Perpustakaan SD -->
-          <article class="project-card card reveal" data-category="web">
+          <article class="project-card card reveal" data-category="web" data-project="perpus" tabindex="0">
             <div class="project-thumb thumb-amber">
               <span class="project-badge">Web App</span>
-              <span class="thumb-emoji">📚</span>
+              <div class="thumb-mockup mockup-browser" aria-hidden="true">
+                <div class="mockup-dots"><i></i><i></i><i></i></div>
+                <div class="mockup-grid">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+              </div>
             </div>
             <div class="project-body">
               <h3 class="project-title">Sistem Perpustakaan SD</h3>
@@ -437,16 +526,32 @@
                 <span>HTML &amp; CSS</span>
               </div>
               <div class="project-links">
-                <a href="#kontak" class="project-link">Tanya Demo &rarr;</a>
+                <button type="button" class="project-link project-detail-btn" data-project="perpus">
+                  Lihat Detail &rarr;
+                </button>
+                <a
+                  href="https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20tertarik%20melihat%20demo%20Sistem%20Perpustakaan%20SD."
+                  target="_blank"
+                  rel="noopener"
+                  class="project-link secondary"
+                >
+                  Tanya Demo
+                </a>
               </div>
             </div>
           </article>
 
           <!-- Proyek 6: Game Edukasi -->
-          <article class="project-card card reveal" data-category="web">
+          <article class="project-card card reveal" data-category="web" data-project="game" tabindex="0">
             <div class="project-thumb thumb-rose">
               <span class="project-badge">Web Game</span>
-              <span class="thumb-emoji">🎮</span>
+              <div class="thumb-mockup mockup-browser" aria-hidden="true">
+                <div class="mockup-dots"><i></i><i></i><i></i></div>
+                <div class="mockup-game">
+                  <div class="game-pill">SCORE 980</div>
+                  <div class="game-bars"><span></span><span></span><span></span></div>
+                </div>
+              </div>
             </div>
             <div class="project-body">
               <h3 class="project-title">Game Edukasi Interaktif</h3>
@@ -460,7 +565,17 @@
                 <span>JavaScript</span>
               </div>
               <div class="project-links">
-                <a href="#kontak" class="project-link">Tanya Demo &rarr;</a>
+                <button type="button" class="project-link project-detail-btn" data-project="game">
+                  Lihat Detail &rarr;
+                </button>
+                <a
+                  href="https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20tertarik%20melihat%20demo%20Game%20Edukasi%20Interaktif."
+                  target="_blank"
+                  rel="noopener"
+                  class="project-link secondary"
+                >
+                  Tanya Demo
+                </a>
               </div>
             </div>
           </article>
@@ -478,6 +593,30 @@
             Punya ide proyek, ingin diskusi, atau tertarik bekerja sama?
             Jangan ragu untuk menghubungi saya lewat email atau media sosial di bawah.
           </p>
+
+          <!-- Form Kirim Pesan Cepat ke WhatsApp -->
+          <form class="wa-quick-form" id="waContactForm">
+            <div class="wa-form-row">
+              <input
+                type="text"
+                id="waName"
+                class="wa-input"
+                placeholder="Nama kamu"
+                required
+                autocomplete="name"
+              />
+              <input
+                type="text"
+                id="waMessage"
+                class="wa-input"
+                placeholder="Tulis pesan atau ide proyek singkat..."
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-primary wa-submit-btn">
+              Kirim Pesan via WhatsApp &rarr;
+            </button>
+          </form>
 
           <div class="email-copy-row">
             <code class="email-text" id="emailText">andrefratama2004@gmail.com</code>
@@ -514,6 +653,33 @@
       </div>
     </section>
   </main>
+
+  <!-- ================= MODAL DETAIL PROYEK ================= -->
+  <div class="modal-backdrop" id="projectModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog card">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Tutup detail proyek">&times;</button>
+      <span class="modal-badge" id="modalBadge">Web App</span>
+      <h3 class="modal-title" id="modalTitle">Judul Proyek</h3>
+      <p class="modal-desc" id="modalDesc"></p>
+
+      <div class="modal-section">
+        <h4>Fitur Utama</h4>
+        <ul class="modal-features" id="modalFeatures"></ul>
+      </div>
+
+      <div class="modal-section">
+        <h4>Teknologi</h4>
+        <div class="project-tech" id="modalTech"></div>
+      </div>
+
+      <div class="modal-actions">
+        <a href="#" target="_blank" rel="noopener" class="btn btn-primary" id="modalWaBtn">
+          Minta Demo via WhatsApp &rarr;
+        </a>
+        <button type="button" class="btn btn-secondary" id="modalCloseSecondary">Tutup</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ================= FOOTER ================= -->
   <footer class="footer">

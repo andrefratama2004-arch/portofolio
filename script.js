@@ -576,4 +576,185 @@ document.addEventListener("DOMContentLoaded", () => {
 
     requestAnimationFrame(animateHenshin);
   }
+
+  // 10. Scroll Progress Bar & Highlight Menu Navbar Aktif
+  const scrollProgress = document.getElementById("scrollProgress");
+  const sections = document.querySelectorAll("main section[id]");
+  const navItems = document.querySelectorAll(".nav-links a[href^='#']");
+
+  const handleScrollPolish = () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    if (scrollProgress && docHeight > 0) {
+      const pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+      scrollProgress.style.width = `${pct.toFixed(1)}%`;
+    }
+
+    let currentId = "";
+    sections.forEach((sec) => {
+      const top = sec.offsetTop - 160;
+      if (scrollTop >= top) {
+        currentId = sec.id;
+      }
+    });
+
+    navItems.forEach((link) => {
+      const targetId = link.getAttribute("href").slice(1);
+      link.classList.toggle("active", targetId === currentId);
+    });
+  };
+
+  window.addEventListener("scroll", handleScrollPolish, { passive: true });
+  handleScrollPolish();
+
+  // 11. Modal Detail Proyek
+  const projectData = {
+    pontren: {
+      badge: "Web & APK",
+      title: "Pesantren Digital (Pontren & Mobile Santri)",
+      desc: "Sistem manajemen pesantren digital berbasis web yang terintegrasi langsung dengan aplikasi Android (Mobile Santri) untuk memudahkan administrasi pengurus serta pemantauan kegiatan harian santri.",
+      features: [
+        "Dashboard manajemen data santri, ustadz, dan kegiatan pesantren",
+        "Aplikasi Mobile Santri berbasis React Native & Expo",
+        "Sinkronisasi data terpusat dengan database MySQL",
+        "Tampilan ringan dan mudah dipakai pengurus maupun wali santri",
+      ],
+      tech: ["React Native", "Expo", "Web", "MySQL"],
+    },
+    radar: {
+      badge: "Android APK",
+      title: "Radar Mesin Waktu & API",
+      desc: "Aplikasi mobile Android berbasis lokasi dan zona interaktif yang dibangun menggunakan Expo dan TypeScript, dilengkapi backend API khusus untuk menambah dan mengelola titik zona secara dinamis.",
+      features: [
+        "Deteksi dan pemantauan zona berbasis lokasi secara real-time",
+        "Backend API PHP & Node.js untuk manajemen data zona",
+        "Dibangun dengan TypeScript agar kode rapi dan stabil",
+        "Siap dibuild menjadi file Android APK",
+      ],
+      tech: ["Expo", "TypeScript", "Node.js", "PHP API"],
+    },
+    radio: {
+      badge: "Web & APK",
+      title: "Tekkomdik Radio & Mobile JB Radio",
+      desc: "Platform siaran radio digital multi-platform yang memungkinkan pendengar mengakses siaran melalui website maupun aplikasi mobile secara praktis.",
+      features: [
+        "Pemutar siaran radio digital di web dan aplikasi mobile",
+        "Backend server Node.js & manajemen konten Laravel",
+        "Antarmuka bersih dan cepat diakses dari berbagai perangkat",
+      ],
+      tech: ["Node.js", "Laravel", "Mobile App"],
+    },
+    chatbot: {
+      badge: "Web App",
+      title: "Portal & Chatbot Tekkomdik",
+      desc: "Website portal layanan informasi instansi yang dilengkapi asisten chatbot interaktif serta panel admin untuk mengelola konten dan respons pertanyaan pengguna.",
+      features: [
+        "Chatbot interaktif untuk menjawab pertanyaan umum secara otomatis",
+        "Panel admin untuk pengelolaan data dan layanan informasi",
+        "Arsitektur rapi berbasis Laravel, PHP, dan REST API",
+      ],
+      tech: ["Laravel", "PHP", "Chatbot", "REST API"],
+    },
+    perpus: {
+      badge: "Web App",
+      title: "Sistem Perpustakaan SD",
+      desc: "Aplikasi web operasional perpustakaan sekolah dasar yang membantu petugas mengelola katalog buku, anggota siswa, hingga transaksi peminjaman dan pengembalian.",
+      features: [
+        "Pendataan buku, kategori, dan anggota siswa",
+        "Pencatatan transaksi peminjaman & pengembalian otomatis",
+        "Dashboard admin dengan sistem login aman",
+      ],
+      tech: ["PHP", "MySQL", "HTML & CSS"],
+    },
+    game: {
+      badge: "Web Game",
+      title: "Game Edukasi Interaktif",
+      desc: "Permainan edukasi berbasis web yang ringan dan dapat langsung dimainkan di browser tanpa install, dirancang untuk membuat proses belajar lebih menyenangkan.",
+      features: [
+        "Langsung berjalan di browser HP maupun laptop tanpa install",
+        "Interaksi responsif dengan sistem skor dan umpan balik instan",
+        "Dibangun murni menggunakan HTML5, CSS3, dan JavaScript",
+      ],
+      tech: ["HTML5", "CSS3", "JavaScript"],
+    },
+  };
+
+  const projectModal = document.getElementById("projectModal");
+  const modalBadge = document.getElementById("modalBadge");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalDesc = document.getElementById("modalDesc");
+  const modalFeatures = document.getElementById("modalFeatures");
+  const modalTech = document.getElementById("modalTech");
+  const modalWaBtn = document.getElementById("modalWaBtn");
+  const modalCloseBtn = document.getElementById("modalCloseBtn");
+  const modalCloseSecondary = document.getElementById("modalCloseSecondary");
+
+  const openProjectModal = (id) => {
+    const item = projectData[id];
+    if (!item || !projectModal) return;
+
+    modalBadge.textContent = item.badge;
+    modalTitle.textContent = item.title;
+    modalDesc.textContent = item.desc;
+    modalFeatures.innerHTML = item.features.map((f) => `<li>${f}</li>`).join("");
+    modalTech.innerHTML = item.tech.map((t) => `<span>${t}</span>`).join("");
+
+    const waText = encodeURIComponent(
+      `Halo Andre, saya tertarik melihat demo proyek "${item.title}" dari portofolio kamu.`
+    );
+    modalWaBtn.href = `https://wa.me/6285259186322?text=${waText}`;
+
+    projectModal.classList.add("open");
+    projectModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeProjectModal = () => {
+    if (!projectModal) return;
+    projectModal.classList.remove("open");
+    projectModal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  };
+
+  document.querySelectorAll(".project-card[data-project]").forEach((card) => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;
+      openProjectModal(card.dataset.project);
+    });
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openProjectModal(card.dataset.project);
+      }
+    });
+  });
+
+  if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeProjectModal);
+  if (modalCloseSecondary) modalCloseSecondary.addEventListener("click", closeProjectModal);
+  if (projectModal) {
+    projectModal.addEventListener("click", (e) => {
+      if (e.target === projectModal) closeProjectModal();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && projectModal && projectModal.classList.contains("open")) {
+      closeProjectModal();
+    }
+  });
+
+  // 12. Form Kirim Pesan Cepat ke WhatsApp
+  const waForm = document.getElementById("waContactForm");
+  if (waForm) {
+    waForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("waName")?.value.trim() || "";
+      const msg = document.getElementById("waMessage")?.value.trim() || "";
+      if (!name || !msg) return;
+
+      const text = encodeURIComponent(
+        `Halo Andre, saya ${name} (dari web portofolio).\n\n${msg}`
+      );
+      window.open(`https://wa.me/6285259186322?text=${text}`, "_blank", "noopener");
+    });
+  }
 });
