@@ -810,4 +810,212 @@ document.addEventListener("DOMContentLoaded", () => {
       window.open(`https://wa.me/6285259186322?text=${text}`, "_blank", "noopener");
     });
   }
+
+  // 13. Latar Belakang Animasi Aurora & Gelombang Sutra (Canvas 60fps ringan)
+  const auroraCanvas = document.getElementById("auroraCanvas");
+  if (auroraCanvas) {
+    const aCtx = auroraCanvas.getContext("2d");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let cw = 0;
+    let ch = 0;
+    let mouseNormX = 0.5;
+    let mouseNormY = 0.35;
+    let smoothMouseX = 0.5;
+    let smoothMouseY = 0.35;
+
+    // Partikel cahaya halus mengambang di dalam aurora
+    const motes = Array.from({ length: 34 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.8 + Math.random() * 1.7,
+      speedY: 0.00018 + Math.random() * 0.00038,
+      driftX: (Math.random() - 0.5) * 0.00018,
+      phase: Math.random() * Math.PI * 2,
+    }));
+
+    // 4 lapis tirai gelombang aurora dengan warna & ritme organik
+    const waves = [
+      {
+        yBase: 0.24,
+        amp1: 0.09,
+        amp2: 0.045,
+        freq1: 1.8,
+        freq2: 3.3,
+        speed: 0.00042,
+        phase: 0.4,
+        height: 0.38,
+        colorTop: "rgba(16, 185, 129, 0)",
+        colorMid: "rgba(16, 185, 129, 0.20)",
+        colorEdge: "rgba(56, 189, 248, 0.34)",
+        colorBottom: "rgba(6, 182, 212, 0)",
+      },
+      {
+        yBase: 0.34,
+        amp1: 0.11,
+        amp2: 0.05,
+        freq1: 1.4,
+        freq2: 2.9,
+        speed: -0.00034,
+        phase: 2.1,
+        height: 0.42,
+        colorTop: "rgba(56, 189, 248, 0)",
+        colorMid: "rgba(56, 189, 248, 0.18)",
+        colorEdge: "rgba(99, 102, 241, 0.30)",
+        colorBottom: "rgba(99, 102, 241, 0)",
+      },
+      {
+        yBase: 0.48,
+        amp1: 0.08,
+        amp2: 0.04,
+        freq1: 2.1,
+        freq2: 3.8,
+        speed: 0.00028,
+        phase: 4.0,
+        height: 0.36,
+        colorTop: "rgba(99, 102, 241, 0)",
+        colorMid: "rgba(129, 140, 248, 0.15)",
+        colorEdge: "rgba(168, 85, 247, 0.24)",
+        colorBottom: "rgba(168, 85, 247, 0)",
+      },
+      {
+        yBase: 0.72,
+        amp1: 0.07,
+        amp2: 0.035,
+        freq1: 1.6,
+        freq2: 2.6,
+        speed: -0.00024,
+        phase: 1.2,
+        height: 0.34,
+        colorTop: "rgba(6, 182, 212, 0)",
+        colorMid: "rgba(6, 182, 212, 0.14)",
+        colorEdge: "rgba(52, 211, 153, 0.22)",
+        colorBottom: "rgba(15, 23, 42, 0)",
+      },
+    ];
+
+    const resizeAurora = () => {
+      // Skala internal 0.7x menjaga animasi super halus & hemat baterai
+      const scale = Math.min(window.devicePixelRatio || 1, 1.2) * 0.7;
+      cw = Math.max(320, Math.round(window.innerWidth * scale));
+      ch = Math.max(320, Math.round(window.innerHeight * scale));
+      auroraCanvas.width = cw;
+      auroraCanvas.height = ch;
+    };
+
+    window.addEventListener("resize", resizeAurora);
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        mouseNormX = e.clientX / (window.innerWidth || 1);
+        mouseNormY = e.clientY / (window.innerHeight || 1);
+      },
+      { passive: true }
+    );
+
+    const drawAurora = (now) => {
+      smoothMouseX += (mouseNormX - smoothMouseX) * 0.035;
+      smoothMouseY += (mouseNormY - smoothMouseY) * 0.035;
+
+      // Dasar langit malam gelap
+      aCtx.globalCompositeOperation = "source-over";
+      aCtx.fillStyle = "#050811";
+      aCtx.fillRect(0, 0, cw, ch);
+
+      // Campuran cahaya aditif agar gelombang aurora berpendar alami saat bersilangan
+      aCtx.globalCompositeOperation = "lighter";
+
+      const steps = 44;
+      const dx = cw / steps;
+      const parallaxX = (smoothMouseX - 0.5) * 0.9;
+      const parallaxY = (smoothMouseY - 0.5) * ch * 0.06;
+
+      waves.forEach((w, idx) => {
+        const t = now * w.speed + w.phase + parallaxX * (0.6 + idx * 0.25);
+        const topPoints = [];
+        const ribbonH = ch * w.height;
+
+        for (let i = 0; i <= steps; i++) {
+          const nx = i / steps;
+          const x = i * dx;
+          const waveY =
+            Math.sin(nx * Math.PI * w.freq1 + t) * ch * w.amp1 +
+            Math.cos(nx * Math.PI * w.freq2 - t * 0.78) * ch * w.amp2 +
+            Math.sin(nx * Math.PI * 0.8 + t * 0.45) * ch * 0.03;
+
+          const y = ch * w.yBase + waveY + parallaxY * (idx % 2 === 0 ? 1 : -0.7);
+          topPoints.push({ x, y });
+        }
+
+        // Isi pita gelombang aurora dengan gradasi vertikal lembut
+        const grad = aCtx.createLinearGradient(0, ch * w.yBase - ribbonH * 0.55, 0, ch * w.yBase + ribbonH * 0.85);
+        grad.addColorStop(0, w.colorTop);
+        grad.addColorStop(0.35, w.colorMid);
+        grad.addColorStop(0.55, w.colorEdge);
+        grad.addColorStop(1, w.colorBottom);
+
+        aCtx.beginPath();
+        aCtx.moveTo(topPoints[0].x, topPoints[0].y - ribbonH * 0.45);
+        for (let i = 1; i < topPoints.length; i++) {
+          const prev = topPoints[i - 1];
+          const curr = topPoints[i];
+          const midX = (prev.x + curr.x) * 0.5;
+          const midY = (prev.y + curr.y) * 0.5 - ribbonH * 0.45;
+          aCtx.quadraticCurveTo(prev.x, prev.y - ribbonH * 0.45, midX, midY);
+        }
+        const last = topPoints[topPoints.length - 1];
+        aCtx.lineTo(last.x, last.y + ribbonH * 0.65);
+
+        for (let i = topPoints.length - 2; i >= 0; i--) {
+          const curr = topPoints[i];
+          const next = topPoints[i + 1];
+          const midX = (curr.x + next.x) * 0.5;
+          const midY = (curr.y + next.y) * 0.5 + ribbonH * 0.65;
+          aCtx.quadraticCurveTo(next.x, next.y + ribbonH * 0.65, midX, midY);
+        }
+        aCtx.closePath();
+        aCtx.fillStyle = grad;
+        aCtx.fill();
+
+        // Garis tipis kilau puncak gelombang (memberi tekstur sutra/aurora yang elegan)
+        aCtx.beginPath();
+        aCtx.moveTo(topPoints[0].x, topPoints[0].y);
+        for (let i = 1; i < topPoints.length; i++) {
+          const prev = topPoints[i - 1];
+          const curr = topPoints[i];
+          aCtx.quadraticCurveTo(prev.x, prev.y, (prev.x + curr.x) * 0.5, (prev.y + curr.y) * 0.5);
+        }
+        aCtx.strokeStyle = w.colorEdge;
+        aCtx.lineWidth = 1.4;
+        aCtx.stroke();
+      });
+
+      // Partikel cahaya bintang halus yang melayang pelan
+      aCtx.globalCompositeOperation = "screen";
+      motes.forEach((m) => {
+        if (!reducedMotion) {
+          m.y -= m.speedY;
+          m.x += m.driftX;
+          if (m.y < -0.02) {
+            m.y = 1.02;
+            m.x = Math.random();
+          }
+          if (m.x < 0) m.x = 1;
+          if (m.x > 1) m.x = 0;
+        }
+        const alpha = 0.18 + 0.35 * (0.5 + 0.5 * Math.sin(now * 0.002 + m.phase));
+        aCtx.beginPath();
+        aCtx.arc(m.x * cw, m.y * ch, m.r, 0, Math.PI * 2);
+        aCtx.fillStyle = `rgba(186, 230, 253, ${alpha.toFixed(2)})`;
+        aCtx.fill();
+      });
+
+      if (!reducedMotion) {
+        requestAnimationFrame(drawAurora);
+      }
+    };
+
+    resizeAurora();
+    requestAnimationFrame(drawAurora);
+  }
 });
