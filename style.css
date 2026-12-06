@@ -1000,6 +1000,99 @@ img {
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(99, 102, 241, 0.24), rgba(15, 23, 42, 0.92));
 }
 
+.thumb-cv {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(16, 185, 129, 0.22), rgba(15, 23, 42, 0.94));
+}
+
+.mockup-cv {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cv-sheet {
+  width: 96px;
+  height: 118px;
+  border-radius: 10px;
+  background: #f8fafc;
+  padding: 11px 10px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cv-sheet-top {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid #0f172a;
+}
+
+.cv-sheet-name {
+  display: block;
+  width: 68%;
+  height: 6px;
+  border-radius: 3px;
+  background: #0f172a;
+}
+
+.cv-sheet-role {
+  display: block;
+  width: 46%;
+  height: 4px;
+  border-radius: 2px;
+  background: #38bdf8;
+}
+
+.cv-sheet-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cv-sheet-lines span {
+  display: block;
+  height: 4px;
+  width: 100%;
+  border-radius: 2px;
+  background: #cbd5e1;
+}
+
+.cv-sheet-lines span.short {
+  width: 72%;
+}
+
+.cv-sheet-tags {
+  display: flex;
+  gap: 4px;
+  margin-top: auto;
+}
+
+.cv-sheet-tags i {
+  display: block;
+  height: 7px;
+  flex: 1;
+  border-radius: 4px;
+  background: #e0e7ff;
+}
+
+.cv-ats-pill {
+  position: absolute;
+  right: -28px;
+  bottom: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #10b981;
+  color: #052e16;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(16, 185, 129, 0.38);
+}
+
 .mockup-sign {
   padding: 12px 18px;
   border-radius: 14px;

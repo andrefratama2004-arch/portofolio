@@ -609,6 +609,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 11. Modal Detail Proyek
   const projectData = {
+    cvats: {
+      badge: "Live Web App",
+      title: "CVPro ATS — Pembuat CV & Resume Profesional",
+      desc: "Aplikasi web pembuat CV & Resume ATS-Friendly secara real-time dengan 10 pilihan template profesional, analisis skor kesiapan ATS otomatis, dan ekspor PDF vektor teks tajam 100% lokal di browser.",
+      features: [
+        "10 template CV bervariasi (ATS Klasik Harvard, Eksekutif, Tech Minimal, Korporat Sidebar, Kreatif Banner, Swiss Grid, Elegan Gelap, Timeline, Akademik BUMN/Beasiswa, dan Kompak Pro)",
+        "Skor kesiapan ATS real-time (kontak, ringkasan, metrik pencapaian, keahlian, dan struktur layout)",
+        "Ekspor PDF vektor A4 (teks 100% bisa dibaca sistem ATS, bukan gambar) + kustomisasi warna, font & bahasa ID/EN",
+        "100% privasi lokal (CSP connect-src 'none', anti-XSS tanpa innerHTML, sanitasi foto lewat Canvas, serta Backup/Muat JSON)",
+      ],
+      tech: ["10 Templates", "Skor ATS", "PDF Vektor", "CSP Strict"],
+      demoUrl: "apps/cv-ats/",
+    },
     ttd: {
       badge: "Live Web App · Proyek #2",
       title: "TTD Digital — Tanda Tangan PNG Transparan",

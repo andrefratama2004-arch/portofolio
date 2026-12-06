@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Keamanan Ketat: connect-src 'none' memastikan data CV pribadi tidak pernah dikirim ke server mana pun -->
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';"
+  />
+  <meta name="referrer" content="no-referrer" />
+
+  <title>CVPro ATS — Pembuat CV &amp; Resume Profesional Siap Lamar</title>
+  <meta
+    name="description"
+    content="Buat CV &amp; Resume ATS-Friendly profesional secara real-time dengan 10 template siap pakai, skor ATS otomatis, dan ekspor PDF vektor teks tajam 100% lokal di browser."
+  />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Merriweather:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1 no-print" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2 no-print" aria-hidden="true"></div>
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="navbar no-print">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a href="#" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="14 2 14 8 20 8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 15l2 2 4-4" stroke="#34d399" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>CVPro<span class="accent">ATS</span></span>
+        </a>
+
+        <div class="security-pill" title="100% diproses lokal di browser. Data pribadimu tidak pernah diunggah ke server mana pun.">
+          <span class="pill-dot"></span>
+          <span>100% Lokal &middot; Aman</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" class="ats-pill" id="atsScoreBtn" title="Lihat rincian skor kesiapan ATS">
+          <span class="ats-pill-label">Skor ATS</span>
+          <strong id="atsScoreValue">0%</strong>
+        </button>
+
+        <div class="action-divider" aria-hidden="true"></div>
+
+        <button type="button" class="btn btn-ghost" id="loadSampleBtn" title="Isi dengan contoh CV profesional">
+          Contoh Data
+        </button>
+        <button type="button" class="btn btn-ghost" id="exportJsonBtn" title="Simpan cadangan data CV (.json)">
+          Backup
+        </button>
+        <button type="button" class="btn btn-ghost" id="importJsonBtn" title="Muat cadangan data CV (.json)">
+          Muat
+        </button>
+        <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+        <button type="button" class="btn btn-ghost danger-text" id="resetBtn" title="Hapus seluruh data CV dari browser">
+          Reset
+        </button>
+        <button type="button" class="btn btn-primary" id="downloadPdfBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="7 10 12 15 17 10" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="12" y1="15" x2="12" y2="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Unduh PDF (A4)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MOBILE MODE SWITCHER ================= -->
+  <div class="mobile-switcher no-print" role="tablist" aria-label="Tampilan Editor atau Preview">
+    <button type="button" class="mob-tab active" data-view="editor" role="tab" aria-selected="true">
+      Editor Data
+    </button>
+    <button type="button" class="mob-tab" data-view="preview" role="tab" aria-selected="false">
+      Live Preview A4
+    </button>
+  </div>
+
+  <!-- ================= WORKSPACE UTAMA ================= -->
+  <main class="studio-layout" id="studioLayout" data-mobile-view="editor">
+    <!-- ========== PANEL KIRI: EDITOR ========== -->
+    <section class="editor-pane no-print" aria-label="Editor CV">
+      <!-- 1. PILIH TEMPLATE & GAYA -->
+      <div class="card design-card">
+        <div class="card-head">
+          <div>
+            <h2>Pilih Template CV</h2>
+            <p class="card-sub">10 desain siap lamar kerja &mdash; teks PDF bisa dibaca sistem ATS.</p>
+          </div>
+          <div class="lang-toggle" role="group" aria-label="Bahasa Label CV">
+            <button type="button" class="lang-btn active" data-lang="id">ID</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+
+        <div class="template-grid" id="templateGrid" role="radiogroup" aria-label="Template CV">
+          <button type="button" class="tpl-card active" data-template="ats-classic" aria-checked="true">
+            <div class="tpl-thumb thumb-classic" aria-hidden="true">
+              <span class="th-line th-title"></span>
+              <span class="th-line th-sub"></span>
+              <span class="th-rule"></span>
+              <span class="th-line"></span>
+              <span class="th-line th-short"></span>
+              <span class="th-rule"></span>
+              <span class="th-line"></span>
+            </div>
+            <span class="tpl-name">ATS Klasik</span>
+            <span class="tpl-tag tag-best">Harvard 100%</span>
+          </button>
+
+          <button type="button" class="tpl-card" data-template="modern-exec" aria-checked="false">
+            <div class="tpl-thumb thumb-modern" aria-hidden="true">
+              <span class="th-bar"></span>
+              <span class="th-line th-title"></span>
+              <span class="th-line th-sub"></span>
+              <span class="th-line"></span>
+              <span class="th-line th-short"></span>
+            </div>
+            <span class="tpl-name">Eksekutif</span>
+            <span class="tpl-tag">Modern</span>
+          </button>
+
+          <button type="button" class="tpl-card" data-template="minimal-tech" aria-checked="false">
+            <div class="tpl-thumb thumb-tech" aria-hidden="true">
+              <span class="th-mono"></span>
+              <span class="th-line th-title"></span>
+              <div class="th-pills"><span></span><span></span><span></span></div>
+              <span class="th-line"></span>
+              <span class="th-line th-short"></span>
+            </div>
+            <span class="tpl-name">Tech Minimal</span>
+            <span class="tpl-tag">IT / Startup</span>
+          </button>
+
+          <button type="button" class="tpl-card" data-template="corporate-sidebar" aria-checked="false">
+            <div class="tpl-thumb thumb-sidebar" aria-hidden="true">
+              <div class="th-col-left">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="th-col-right">
+                <span class="th-title"></span>
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+            <span class="tpl-name">Korporat</span>
+            <span class="tpl-tag">2 Kolom</span>
+          </button>
+
+          <button type="button" class="tpl-card" data-template="creative-pro" aria-checked="false">
+            <div class="tpl-thumb thumb-creative" aria-hidden="true">
+              <div class="th-banner"></div>
+              <div class="th-body">
+                <span class="th-line"></span>
+                <span class="th-line th-short"></span>
+                <div class="th-pills"><span></span><span></span></div>
+              </div>
+            </div>
+            <span class="tpl-name">Kreatif Pro</span>
+            <span class="tpl-tag">Banner</span>
+          </button>
+
+          <button type="button" class="tpl-card" data-template="swiss-grid" aria-checked="false">
+            <div class="tpl-thumb thumb-swiss" aria-hidden="true">
+              <span class="th-line th-title"></span>
+              <span class="th-rule"></span>
+              <div class="th-swiss-row"><span class="th-sw-l"></span><span class="th-sw-r"></span></div>
+              <div class="th-swiss-row"><span class="th-sw-l"></span><span class="th-sw-r"></span></div>
+              <div class="th-swiss-row"><span class="th-sw-l"></span><span class="th-sw-r"></span></div>
+            </div>
+            <span class="tpl-name">Swiss Grid</span>
+            <span class="tpl-tag">Editorial</span>
+          </button>
+
+          <button type="button" class="tpl-card" data-template="dark-sidebar" aria-checked="false">
+            <div class="tpl-thumb thumb-dark-side" aria-hidden="true">
+              <div class="th-dark-left">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="th-col-right">
+                <span class="th-title"></span>
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+            <span class="tpl-name">Elegan Gelap</span>
+            <span class="tpl-tag">Sidebar Solid</span>
+          </button>
+
+          <button type="button" class="tpl-card" data-template="timeline-modern" aria-checked="false">
+            <div class="tpl-thumb thumb-timeline" aria-hidden="true">
+              <span class="th-line th-title"></span>
+              <div class="th-tl-item"><i></i><span></span></div>
+              <div class="th-tl-item"><i></i><span></span></div>
+              <div class="th-tl-item"><i></i><span></span></div>
+            </div>
+            <span class="tpl-name">Timeline</span>
+            <span class="tpl-tag">ATS Modern</span>
+          </button>
+
+          <button type="button" class="tpl-card" data-template="academic-cv" aria-checked="false">
+            <div class="tpl-thumb thumb-academic" aria-hidden="true">
+              <span class="th-line th-title"></span>
+              <span class="th-double-rule"></span>
+              <span class="th-line"></span>
+              <span class="th-line th-short"></span>
+              <span class="th-line"></span>
+            </div>
+            <span class="tpl-name">Akademik</span>
+            <span class="tpl-tag">Formal/BUMN</span>
+          </button>
+
+          <button type="button" class="tpl-card" data-template="split-header" aria-checked="false">
+            <div class="tpl-thumb thumb-split" aria-hidden="true">
+              <div class="th-split-top">
+                <span class="th-title"></span>
+                <span class="th-sub"></span>
+              </div>
+              <span class="th-rule"></span>
+              <span class="th-line"></span>
+              <div class="th-split-bot"><span></span><span></span></div>
+            </div>
+            <span class="tpl-name">Kompak Pro</span>
+            <span class="tpl-tag">1 Halaman</span>
+          </button>
+        </div>
+
+        <!-- Bar Pengaturan Warna, Font, Ukuran -->
+        <div class="style-controls">
+          <div class="style-group">
+            <label class="mini-label">Warna Aksen</label>
+            <div class="color-swatches" id="accentSwatches">
+              <button type="button" class="swatch active" data-color="#0f172a" style="--sw:#0f172a" aria-label="Hitam Arang"></button>
+              <button type="button" class="swatch" data-color="#1d4ed8" style="--sw:#1d4ed8" aria-label="Biru Profesional"></button>
+              <button type="button" class="swatch" data-color="#0f766e" style="--sw:#0f766e" aria-label="Teal Modern"></button>
+              <button type="button" class="swatch" data-color="#1e3a8a" style="--sw:#1e3a8a" aria-label="Biru Navy"></button>
+              <button type="button" class="swatch" data-color="#9f1239" style="--sw:#9f1239" aria-label="Burgundy"></button>
+              <button type="button" class="swatch" data-color="#374151" style="--sw:#374151" aria-label="Abu Elegan"></button>
+              <input type="color" id="customAccent" class="color-picker" value="#0f172a" title="Warna kustom" />
+            </div>
+          </div>
+
+          <div class="style-row-2">
+            <div class="style-group">
+              <label for="fontSelect" class="mini-label">Jenis Font</label>
+              <select id="fontSelect" class="select-input">
+                <option value="jakarta">Plus Jakarta Sans (Modern)</option>
+                <option value="inter">Inter (Bersih &amp; Netral)</option>
+                <option value="ibm">IBM Plex Sans (Korporat)</option>
+                <option value="serif">Merriweather (Klasik Serif)</option>
+              </select>
+            </div>
+            <div class="style-group">
+              <label for="densitySelect" class="mini-label">Skala Teks</label>
+              <select id="densitySelect" class="select-input">
+                <option value="compact">Padat (Muat Banyak)</option>
+                <option value="normal" selected>Standar (Rekomendasi)</option>
+                <option value="comfortable">Lega (Minimalis)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. PANEL SKOR ATS (COLLAPSIBLE) -->
+      <div class="card ats-card hidden" id="atsDetailCard">
+        <div class="card-head">
+          <div>
+            <h2>Analisis Kesiapan ATS</h2>
+            <p class="card-sub">Pastikan kriteria penting terpenuhi sebelum mengirim lamaran.</p>
+          </div>
+          <button type="button" class="icon-close" id="closeAtsCard" aria-label="Tutup analisis">&times;</button>
+        </div>
+        <div class="ats-progress-wrap">
+          <div class="ats-progress-bar"><div class="ats-progress-fill" id="atsProgressFill"></div></div>
+          <span class="ats-status-text" id="atsStatusText">Siap dinilai</span>
+        </div>
+        <ul class="ats-checklist" id="atsChecklist"></ul>
+      </div>
+
+      <!-- 3. NAVIGASI BAGIAN FORM -->
+      <nav class="section-nav" id="sectionNav" aria-label="Bagian CV">
+        <button type="button" class="sec-pill active" data-section="personal">1. Profil</button>
+        <button type="button" class="sec-pill" data-section="summary">2. Ringkasan</button>
+        <button type="button" class="sec-pill" data-section="experience">3. Pengalaman</button>
+        <button type="button" class="sec-pill" data-section="education">4. Pendidikan</button>
+        <button type="button" class="sec-pill" data-section="projects">5. Proyek</button>
+        <button type="button" class="sec-pill" data-section="skills">6. Keahlian</button>
+        <button type="button" class="sec-pill" data-section="extras">7. Sertifikasi &amp; Bahasa</button>
+      </nav>
+
+      <!-- 4. FORM SECTIONS -->
+      <div class="form-stack">
+        <!-- PROFIL PRIBADI -->
+        <section class="card form-section active" data-section-panel="personal">
+          <div class="card-head">
+            <h3>Data Pribadi &amp; Kontak</h3>
+            <span class="badge-hint">Wajib diisi lengkap</span>
+          </div>
+
+          <div class="photo-row">
+            <div class="photo-preview" id="photoPreviewBox">
+              <span id="photoInitials">AF</span>
+              <img id="photoThumbImg" alt="Foto Profil" class="hidden" />
+            </div>
+            <div class="photo-controls">
+              <div class="photo-btns">
+                <button type="button" class="btn btn-secondary btn-sm" id="uploadPhotoBtn">Unggah Foto</button>
+                <button type="button" class="btn btn-ghost btn-sm danger-text hidden" id="removePhotoBtn">Hapus</button>
+                <input type="file" id="photoInput" accept="image/png,image/jpeg,image/webp" hidden />
+              </div>
+              <label class="check-inline">
+                <input type="checkbox" id="showPhotoCheck" />
+                <span>Tampilkan foto di CV <small>(Opsional; ATS luar negeri biasanya tanpa foto)</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="fullName">Nama Lengkap</label>
+              <input type="text" id="fullName" maxlength="80" placeholder="Contoh: Andre Fratama" />
+            </div>
+            <div class="field">
+              <label for="jobTitle">Jabatan / Target Posisi</label>
+              <input type="text" id="jobTitle" maxlength="90" placeholder="Contoh: Frontend Web Developer" />
+            </div>
+            <div class="field">
+              <label for="email">Email Profesional</label>
+              <input type="email" id="email" maxlength="90" placeholder="nama@email.com" />
+            </div>
+            <div class="field">
+              <label for="phone">No. HP / WhatsApp</label>
+              <input type="text" id="phone" maxlength="32" placeholder="+62 812-3456-7890" />
+            </div>
+            <div class="field">
+              <label for="location">Domisili (Kota, Negara)</label>
+              <input type="text" id="location" maxlength="80" placeholder="Yogyakarta, Indonesia" />
+            </div>
+            <div class="field">
+              <label for="linkedin">LinkedIn (URL atau username)</label>
+              <input type="text" id="linkedin" maxlength="140" placeholder="linkedin.com/in/username" />
+            </div>
+            <div class="field grid-span-2">
+              <label for="website">Portofolio / GitHub</label>
+              <input type="text" id="website" maxlength="160" placeholder="github.com/username atau portofolio.com" />
+            </div>
+          </div>
+        </section>
+
+        <!-- RINGKASAN PROFESIONAL -->
+        <section class="card form-section" data-section-panel="summary">
+          <div class="card-head">
+            <h3>Ringkasan Profesional</h3>
+            <span class="char-count" id="summaryCharCount">0 / 600</span>
+          </div>
+          <div class="field">
+            <label for="summary">Tulis 2&ndash;4 kalimat padat tentang keahlian utama, pengalaman, dan nilai tambahmu</label>
+            <textarea id="summary" rows="5" maxlength="600" placeholder="Contoh: Web Developer dengan pengalaman 2+ tahun membangun aplikasi web responsif..."></textarea>
+          </div>
+          <div class="tip-strip">
+            <strong>Tips HRD:</strong> Hindari kalimat klise. Sertakan kata kunci posisi yang dilamar dan pencapaian terukur (angka/persentase).
+          </div>
+        </section>
+
+        <!-- PENGALAMAN KERJA -->
+        <section class="card form-section" data-section-panel="experience">
+          <div class="card-head">
+            <div>
+              <h3>Pengalaman Kerja / Magang / Organisasi</h3>
+              <p class="card-sub">Urutkan dari yang paling terbaru. Tulis 1 pencapaian per baris.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="addExperienceBtn">+ Tambah</button>
+          </div>
+          <div class="repeater-list" id="experienceList"></div>
+        </section>
+
+        <!-- PENDIDIKAN -->
+        <section class="card form-section" data-section-panel="education">
+          <div class="card-head">
+            <div>
+              <h3>Pendidikan</h3>
+              <p class="card-sub">Cantumkan pendidikan terakhir beserta IPK jika memuaskan (&ge; 3.00).</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="addEducationBtn">+ Tambah</button>
+          </div>
+          <div class="repeater-list" id="educationList"></div>
+        </section>
+
+        <!-- PROYEK -->
+        <section class="card form-section" data-section-panel="projects">
+          <div class="card-head">
+            <div>
+              <h3>Proyek Unggulan / Portofolio</h3>
+              <p class="card-sub">Sangat membantu fresh graduate maupun profesional menunjukkan hasil nyata.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="addProjectBtn">+ Tambah</button>
+          </div>
+          <div class="repeater-list" id="projectList"></div>
+        </section>
+
+        <!-- KEAHLIAN -->
+        <section class="card form-section" data-section-panel="skills">
+          <div class="card-head">
+            <div>
+              <h3>Keahlian (Skills)</h3>
+              <p class="card-sub">Pisahkan setiap keahlian dengan tanda koma (,).</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="hardSkills">Hard Skills / Keahlian Teknis</label>
+            <textarea id="hardSkills" rows="3" maxlength="500" placeholder="HTML5, CSS3, JavaScript, React, Node.js, SQL, Git, Figma"></textarea>
+          </div>
+          <div class="field">
+            <label for="softSkills">Soft Skills / Kompetensi Kerja</label>
+            <textarea id="softSkills" rows="2" maxlength="350" placeholder="Komunikasi Tim, Pemecahan Masalah, Manajemen Waktu, Kepemimpinan"></textarea>
+          </div>
+          <div class="field">
+            <label for="toolsSkills">Tools &amp; Perangkat Lunak (Opsional)</label>
+            <input type="text" id="toolsSkills" maxlength="300" placeholder="VS Code, Microsoft Office, Google Workspace, Notion, Trello" />
+          </div>
+        </section>
+
+        <!-- SERTIFIKASI & BAHASA -->
+        <section class="card form-section" data-section-panel="extras">
+          <div class="card-head">
+            <div>
+              <h3>Sertifikasi &amp; Pelatihan</h3>
+              <p class="card-sub">Opsional &mdash; tampilkan sertifikat relevan dengan posisi.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="addCertBtn">+ Tambah</button>
+          </div>
+          <div class="repeater-list" id="certList"></div>
+
+          <hr class="soft-divider" />
+
+          <div class="card-head">
+            <div>
+              <h3>Kemampuan Bahasa</h3>
+              <p class="card-sub">Misal: Bahasa Indonesia (Aktif/Native), Bahasa Inggris (Profesional).</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="addLangBtn">+ Tambah</button>
+          </div>
+          <div class="repeater-list" id="langList"></div>
+        </section>
+      </div>
+
+      <footer class="editor-footer">
+        <p>
+          Data tersimpan otomatis di browser ini &bull; Dibuat oleh
+          <a href="https://andrefratama2004-arch.github.io/portofolio/" target="_blank" rel="noopener noreferrer">
+            Andre Fratama
+          </a>
+        </p>
+      </footer>
+    </section>
+
+    <!-- ========== PANEL KANAN: LIVE PREVIEW A4 ========== -->
+    <section class="preview-pane" aria-label="Live Preview CV A4">
+      <div class="preview-toolbar no-print">
+        <div class="preview-meta">
+          <span class="paper-badge">A4 &middot; 210 &times; 297 mm</span>
+          <span class="page-est" id="pageEstimate">Estimasi: 1 Halaman</span>
+        </div>
+        <div class="zoom-controls">
+          <button type="button" class="zoom-btn" id="zoomOutBtn" title="Perkecil">&minus;</button>
+          <span class="zoom-val" id="zoomVal">100%</span>
+          <button type="button" class="zoom-btn" id="zoomInBtn" title="Perbesar">+</button>
+          <button type="button" class="zoom-btn zoom-fit" id="zoomFitBtn" title="Sesuaikan layar">Fit</button>
+        </div>
+      </div>
+
+      <div class="preview-viewport" id="previewViewport">
+        <div class="paper-scaler" id="paperScaler">
+          <!-- KERTAS A4 NYATA YANG AKAN DICETAK KE PDF -->
+          <article
+            id="cvPaper"
+            class="cv-paper tpl-ats-classic font-jakarta density-normal"
+            aria-label="Pratinjau Dokumen CV"
+          ></article>
+          <div class="page-break-guide no-print" aria-hidden="true">
+            <span>Batas Halaman 1 (A4)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MODAL PETUNJUK PDF ================= -->
+  <div class="modal-backdrop hidden no-print" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="pdfModalTitle">Ekspor PDF Vektor (ATS-Friendly)</h3>
+        <button type="button" class="icon-close" id="closePdfModal" aria-label="Tutup">&times;</button>
+      </div>
+      <p class="modal-desc">
+        CV akan dicetak menggunakan mesin PDF bawaan browser sehingga <strong>seluruh teks tetap tajam dan dapat dibaca sistem ATS</strong> (bukan gambar buram).
+      </p>
+      <ol class="pdf-steps">
+        <li>Pada jendela cetak, pilih Tujuan / Destination: <strong>Simpan sebagai PDF (Save as PDF)</strong>.</li>
+        <li>Ukuran kertas: <strong>A4</strong> &bull; Margin: <strong>None / Tidak ada</strong>.</li>
+        <li>Centang opsi <strong>Background graphics / Grafis latar belakang</strong> agar warna template ikut tercetak rapi.</li>
+      </ol>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelPdfBtn">Batal</button>
+        <button type="button" class="btn btn-primary" id="confirmPrintBtn">Buka Dialog Simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST NOTIFIKASI ================= -->
+  <div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
