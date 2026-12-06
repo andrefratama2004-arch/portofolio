@@ -1003,6 +1003,84 @@ img {
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(99, 102, 241, 0.24), rgba(15, 23, 42, 0.92));
 }
 
+.thumb-studio {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(6, 182, 212, 0.24), rgba(15, 23, 42, 0.94));
+}
+
+.mockup-studio {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.studio-frame {
+  position: relative;
+  width: 136px;
+  height: 92px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.studio-split-left {
+  background: linear-gradient(135deg, #312e81, #0ea5e9);
+}
+
+.studio-split-right {
+  background-color: #1e293b;
+  background-image:
+    linear-gradient(45deg, #334155 25%, transparent 25%),
+    linear-gradient(-45deg, #334155 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #334155 75%),
+    linear-gradient(-45deg, transparent 75%, #334155 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+.studio-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: #f8fafc;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.studio-subject {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f8fafc, #c4b5fd);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.45);
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+.studio-pill {
+  position: absolute;
+  right: -24px;
+  bottom: -10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #060913;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #a78bfa, #38bdf8);
+  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.45);
+  z-index: 3;
+}
+
 .thumb-pink {
   background: linear-gradient(135deg, rgba(244, 114, 182, 0.28), rgba(129, 140, 248, 0.24), rgba(15, 23, 42, 0.92));
 }

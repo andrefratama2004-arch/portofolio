@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Image Studio — Background Remover, Compressor & Editor</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <rect x="4" y="6" width="24" height="20" rx="4" stroke="currentColor" stroke-width="2.4"/>
+            <circle cx="11.5" cy="13" r="2.2" fill="currentColor"/>
+            <path d="M7 22l6-6 4.5 4.5L21 17l4 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Smart Image Studio</h1>
+          <p class="subtitle">100% Lokal di Browser · Privasi Aman Tanpa Upload Server</p>
+        </div>
+      </div>
+
+      <nav class="tab-nav" aria-label="Pilih Mode Studio">
+        <button type="button" class="tab-btn active" data-tab="bg-remover">
+          <span>✨</span> BG Remover
+        </button>
+        <button type="button" class="tab-btn" data-tab="compressor">
+          <span>📦</span> Batch Compressor
+        </button>
+        <button type="button" class="tab-btn" data-tab="cropper">
+          <span>✂️</span> Social Crop
+        </button>
+        <button type="button" class="tab-btn" data-tab="filters">
+          <span>🎨</span> Filter &amp; Color
+        </button>
+      </nav>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-container">
+
+      <!-- ==================== PANEL 1: BG REMOVER ==================== -->
+      <section id="panel-bg-remover" class="studio-panel active">
+        <input type="file" id="bg-file-input" accept="image/*" hidden />
+
+        <div id="bg-empty-state" class="empty-card">
+          <div id="bg-dropzone" class="dropzone">
+            <div class="dropzone-icon">✨</div>
+            <h2>Hapus &amp; Ganti Background Instan</h2>
+            <p>Tarik gambar ke sini atau klik untuk memilih file (PNG, JPG, WebP)</p>
+            <div class="dropzone-actions">
+              <span class="btn btn-primary">Pilih Gambar</span>
+              <button type="button" id="bg-sample-btn" class="btn btn-secondary">Coba Gambar Sample</button>
+            </div>
+            <small class="privacy-note">🔒 Semua pemrosesan dilakukan di perangkatmu sendiri</small>
+          </div>
+        </div>
+
+        <div id="bg-workspace" class="workspace-grid hidden">
+          <div class="stage-card">
+            <div class="stage-toolbar">
+              <div class="stage-info">
+                <span class="pill">Before / After</span>
+                <span id="bg-dimensions" class="muted-text">—</span>
+              </div>
+              <div class="stage-actions">
+                <button type="button" id="bg-change-btn" class="btn btn-sm btn-ghost">Ganti Gambar</button>
+                <button type="button" id="bg-reset-btn" class="btn btn-sm btn-ghost">Reset</button>
+              </div>
+            </div>
+
+            <div id="bg-compare-stage" class="compare-stage checkerboard" title="Klik area warna pada gambar untuk memilih warna latar belakang">
+              <canvas id="bg-canvas-before" class="stage-canvas"></canvas>
+              <div id="bg-after-wrap" class="after-overlay checkerboard">
+                <canvas id="bg-canvas-after" class="stage-canvas"></canvas>
+              </div>
+              <div id="bg-split-divider" class="split-divider">
+                <div class="split-handle">⇆</div>
+              </div>
+            </div>
+
+            <div class="split-control-bar">
+              <span class="muted-text">Asli</span>
+              <input type="range" id="bg-split-range" min="0" max="100" value="50" />
+              <span class="muted-text">Hasil</span>
+            </div>
+            <p id="bg-wand-hint" class="helper-banner hidden">
+              🪄 Mode Magic Wand aktif: klik area latar belakang di gambar untuk menghapus bagian tersebut.
+            </p>
+          </div>
+
+          <aside class="controls-card">
+            <h3>Pengaturan Hapus Background</h3>
+
+            <div class="control-group">
+              <label>Mode Deteksi</label>
+              <div class="segmented-control">
+                <button type="button" class="seg-btn active" data-bg-mode="flood-edge">Otomatis Tepi</button>
+                <button type="button" class="seg-btn" data-bg-mode="magic-wand">Magic Wand</button>
+                <button type="button" class="seg-btn" data-bg-mode="global-color">Warna Global</button>
+              </div>
+              <small class="hint-text">Klik langsung pada gambar kapan saja untuk mengganti target warna background.</small>
+            </div>
+
+            <div class="control-group color-row">
+              <label>Warna Target Terdeteksi</label>
+              <span id="bg-detected-color" class="detected-chip"></span>
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="bg-tolerance">Toleransi Warna</label>
+                <span id="bg-tolerance-val" class="val-badge">32</span>
+              </div>
+              <input type="range" id="bg-tolerance" min="5" max="120" value="32" />
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="bg-feather">Kehalusan Tepi (Feather)</label>
+                <span id="bg-feather-val" class="val-badge">10 px</span>
+              </div>
+              <input type="range" id="bg-feather" min="0" max="40" value="10" />
+            </div>
+
+            <div class="control-group">
+              <label>Ganti Latar Belakang</label>
+              <div id="bg-preset-grid" class="bg-swatch-grid"></div>
+              <div class="custom-color-row">
+                <label for="bg-custom-color">Warna Kustom:</label>
+                <input type="color" id="bg-custom-color" value="#ffffff" />
+              </div>
+            </div>
+
+            <button type="button" id="bg-download-btn" class="btn btn-primary btn-block">
+              ⬇️ Unduh Hasil (PNG)
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 2: BATCH COMPRESSOR ==================== -->
+      <section id="panel-compressor" class="studio-panel">
+        <input type="file" id="comp-file-input" accept="image/*" multiple hidden />
+
+        <div class="compressor-layout">
+          <div class="compressor-top">
+            <div id="comp-dropzone" class="dropzone dropzone-compact">
+              <div class="dropzone-icon">📦</div>
+              <h2>Kompres &amp; Konversi Banyak Gambar Sekaligus</h2>
+              <p>Tarik 1 atau banyak gambar ke sini, atau klik untuk memilih file</p>
+              <span class="btn btn-primary">Tambah Gambar</span>
+            </div>
+
+            <div class="controls-card">
+              <h3>Pengaturan Kompresi</h3>
+
+              <div class="control-group">
+                <label for="comp-format">Format Output</label>
+                <select id="comp-format" class="select-input">
+                  <option value="image/webp" selected>WebP (Ukuran Paling Kecil)</option>
+                  <option value="image/jpeg">JPEG / JPG (Kompatibel Luas)</option>
+                  <option value="image/png">PNG (Lossless / Transparan)</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <div class="label-row">
+                  <label for="comp-quality">Kualitas</label>
+                  <span id="comp-quality-val" class="val-badge">80%</span>
+                </div>
+                <input type="range" id="comp-quality" min="10" max="100" value="80" />
+              </div>
+
+              <div class="control-group">
+                <label for="comp-max-dim">Resolusi Maksimal</label>
+                <select id="comp-max-dim" class="select-input">
+                  <option value="0">Asli (Tanpa Resize)</option>
+                  <option value="2560">Maks 2560px (2K)</option>
+                  <option value="1920" selected>Maks 1920px (Full HD)</option>
+                  <option value="1280">Maks 1280px (HD / Web)</option>
+                  <option value="800">Maks 800px (Ringan)</option>
+                </select>
+              </div>
+
+              <div class="stats-summary">
+                <div>
+                  <span class="muted-text">Total File</span>
+                  <strong id="comp-count">0 file</strong>
+                </div>
+                <div>
+                  <span class="muted-text">Asli → Hasil</span>
+                  <strong><span id="comp-orig-total">0 B</span> → <span id="comp-new-total">0 B</span></strong>
+                </div>
+                <div>
+                  <span id="comp-saved-badge" class="badge badge-green">Hemat 0%</span>
+                </div>
+              </div>
+
+              <div class="action-row">
+                <button type="button" id="comp-download-all" class="btn btn-primary" disabled>⬇️ Unduh Semua</button>
+                <button type="button" id="comp-clear-all" class="btn btn-ghost">Bersihkan</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="batch-list-card">
+            <div id="comp-empty" class="empty-inline">
+              Belum ada gambar di antrean. Tambahkan beberapa gambar di atas untuk melihat penghematan ukuran secara otomatis.
+            </div>
+            <div id="comp-list" class="batch-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 3: SOCIAL CROP ==================== -->
+      <section id="panel-cropper" class="studio-panel">
+        <input type="file" id="crop-file-input" accept="image/*" hidden />
+
+        <div id="crop-empty-state" class="empty-card">
+          <div id="crop-dropzone" class="dropzone">
+            <div class="dropzone-icon">✂️</div>
+            <h2>Crop &amp; Resize Presisi untuk Sosmed</h2>
+            <p>Siap pakai untuk Instagram Feed, Portrait, Story/TikTok, YouTube Thumbnail, hingga Pas Foto</p>
+            <div class="dropzone-actions">
+              <span class="btn btn-primary">Pilih Gambar</span>
+              <button type="button" id="crop-sample-btn" class="btn btn-secondary">Coba Gambar Sample</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="crop-workspace" class="workspace-grid hidden">
+          <div class="stage-card">
+            <div class="stage-toolbar">
+              <div class="stage-info">
+                <span class="pill">Geser Gambar di Kanvas</span>
+                <span id="crop-output-size" class="muted-text">1080 × 1080 px (1:1)</span>
+              </div>
+              <div class="stage-actions">
+                <button type="button" id="crop-change-btn" class="btn btn-sm btn-ghost">Ganti Gambar</button>
+                <button type="button" id="crop-reset-btn" class="btn btn-sm btn-ghost">Reset</button>
+              </div>
+            </div>
+
+            <div class="single-stage">
+              <canvas id="crop-canvas" class="stage-canvas grabbable"></canvas>
+            </div>
+          </div>
+
+          <aside class="controls-card">
+            <h3>Preset Ukuran</h3>
+
+            <div class="control-group">
+              <div id="crop-preset-list" class="preset-grid"></div>
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="crop-zoom">Zoom</label>
+                <span id="crop-zoom-val" class="val-badge">100%</span>
+              </div>
+              <input type="range" id="crop-zoom" min="100" max="300" value="100" />
+            </div>
+
+            <div class="control-group">
+              <label>Transformasi</label>
+              <div class="tool-btn-row">
+                <button type="button" id="crop-rotate-btn" class="btn btn-secondary btn-sm">↻ Putar 90°</button>
+                <button type="button" id="crop-flip-h-btn" class="btn btn-secondary btn-sm">⇄ Flip H</button>
+                <button type="button" id="crop-flip-v-btn" class="btn btn-secondary btn-sm">⇅ Flip V</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label for="crop-format">Format Unduhan</label>
+              <select id="crop-format" class="select-input">
+                <option value="image/jpeg" selected>JPG (Kualitas Tinggi)</option>
+                <option value="image/png">PNG (Lossless)</option>
+                <option value="image/webp">WebP (Ringan)</option>
+              </select>
+            </div>
+
+            <button type="button" id="crop-download-btn" class="btn btn-primary btn-block">
+              ⬇️ Unduh Hasil Crop
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 4: FILTER & COLOR ==================== -->
+      <section id="panel-filters" class="studio-panel">
+        <input type="file" id="flt-file-input" accept="image/*" hidden />
+
+        <div id="flt-empty-state" class="empty-card">
+          <div id="flt-dropzone" class="dropzone">
+            <div class="dropzone-icon">🎨</div>
+            <h2>Filter Estetik &amp; Color Grading</h2>
+            <p>Atur kecerahan, kontras, saturasi, atau pakai 8 preset instan</p>
+            <div class="dropzone-actions">
+              <span class="btn btn-primary">Pilih Gambar</span>
+              <button type="button" id="flt-sample-btn" class="btn btn-secondary">Coba Gambar Sample</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="flt-workspace" class="workspace-grid hidden">
+          <div class="stage-card">
+            <div class="stage-toolbar">
+              <div class="stage-info">
+                <span class="pill">Live Preview</span>
+              </div>
+              <div class="stage-actions">
+                <button type="button" id="flt-compare-btn" class="btn btn-sm btn-secondary">👁️ Tahan: Lihat Asli</button>
+                <button type="button" id="flt-change-btn" class="btn btn-sm btn-ghost">Ganti Gambar</button>
+                <button type="button" id="flt-reset-btn" class="btn btn-sm btn-ghost">Reset</button>
+              </div>
+            </div>
+
+            <div class="single-stage">
+              <canvas id="flt-canvas" class="stage-canvas"></canvas>
+            </div>
+          </div>
+
+          <aside class="controls-card">
+            <h3>Preset Filter</h3>
+            <div class="control-group">
+              <div id="flt-preset-list" class="preset-grid"></div>
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="flt-brightness">Kecerahan</label>
+                <span id="flt-brightness-val" class="val-badge">100%</span>
+              </div>
+              <input type="range" id="flt-brightness" min="40" max="180" value="100" />
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="flt-contrast">Kontras</label>
+                <span id="flt-contrast-val" class="val-badge">100%</span>
+              </div>
+              <input type="range" id="flt-contrast" min="40" max="200" value="100" />
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="flt-saturate">Saturasi</label>
+                <span id="flt-saturate-val" class="val-badge">100%</span>
+              </div>
+              <input type="range" id="flt-saturate" min="0" max="220" value="100" />
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="flt-sepia">Hangat / Sepia</label>
+                <span id="flt-sepia-val" class="val-badge">0%</span>
+              </div>
+              <input type="range" id="flt-sepia" min="0" max="100" value="0" />
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="flt-hue">Hue Rotate</label>
+                <span id="flt-hue-val" class="val-badge">0°</span>
+              </div>
+              <input type="range" id="flt-hue" min="0" max="360" value="0" />
+            </div>
+
+            <div class="control-group">
+              <div class="label-row">
+                <label for="flt-blur">Soft Blur</label>
+                <span id="flt-blur-val" class="val-badge">0 px</span>
+              </div>
+              <input type="range" id="flt-blur" min="0" max="12" value="0" />
+            </div>
+
+            <div class="control-group">
+              <label for="flt-format">Format Unduhan</label>
+              <select id="flt-format" class="select-input">
+                <option value="image/jpeg" selected>JPG</option>
+                <option value="image/png">PNG</option>
+                <option value="image/webp">WebP</option>
+              </select>
+            </div>
+
+            <button type="button" id="flt-download-btn" class="btn btn-primary btn-block">
+              ⬇️ Unduh Gambar
+            </button>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./dist/app.js"></script>
+</body>
+</html>

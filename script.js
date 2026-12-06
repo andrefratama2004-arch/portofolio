@@ -609,6 +609,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 11. Modal Detail Proyek
   const projectData = {
+    imagestudio: {
+      badge: "Live Web App · TypeScript",
+      title: "Smart Image Studio — BG Remover & Editor",
+      desc: "Aplikasi web edit gambar 4-in-1 yang dibangun menggunakan TypeScript untuk menghapus latar belakang otomatis/Magic Wand, kompres banyak gambar sekaligus, social crop preset, dan color grading 100% lokal di browser tanpa upload ke server.",
+      features: [
+        "Smart Background Remover: hapus latar otomatis dari tepi atau klik langsung (Magic Wand), atur toleransi & kehalusan tepi, ganti background (transparan, pas foto merah/biru, warna solid, gradien), serta slider Before/After",
+        "Batch Compressor & Converter: kompres banyak gambar sekaligus, konversi ke WebP/JPEG/PNG, atur kualitas & dimensi maksimal lengkap dengan statistik hemat ukuran file",
+        "Social Crop & Resize: preset ukuran siap pakai untuk Instagram Feed (1:1), IG Portrait (4:5), Story/TikTok/Reels (9:16), YouTube Thumbnail (16:9), dan Pas Foto (3:4) dengan drag-to-pan, zoom, rotate & flip",
+        "Filter & Color Grading: 8 preset filter estetik + pengaturan manual (Brightness, Contrast, Saturation, Sepia, Hue, Blur) dan tombol bandingkan asli",
+      ],
+      tech: ["TypeScript", "BG Remover", "Batch Compress", "HTML5 Canvas"],
+      demoUrl: "apps/image-studio/",
+    },
     photobox: {
       badge: "Live Web App · TypeScript",
       title: "Photobox Studio — Strip Foto Estetik",

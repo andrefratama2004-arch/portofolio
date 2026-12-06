@@ -21,7 +21,7 @@
   />
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="style.css?v=20261206c" />
+  <link rel="stylesheet" href="style.css?v=20261206d" />
 </head>
 <body>
   <!-- Garis indikator progress scroll -->
@@ -347,6 +347,43 @@
 
         <!-- Daftar Proyek dari Workspace -->
         <div class="projects-grid" id="projectsGrid">
+          <!-- Smart Image Studio (Live Demo - TypeScript) -->
+          <article class="project-card card reveal" data-category="web" data-project="imagestudio" tabindex="0">
+            <div class="project-thumb thumb-studio">
+              <span class="project-badge badge-live">Live Web App</span>
+              <div class="thumb-mockup mockup-studio" aria-hidden="true">
+                <div class="studio-frame">
+                  <div class="studio-split-left"></div>
+                  <div class="studio-split-right"></div>
+                  <div class="studio-divider"></div>
+                  <div class="studio-subject"></div>
+                </div>
+                <div class="studio-pill">4-IN-1 STUDIO</div>
+              </div>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Smart Image Studio — BG Remover &amp; Editor</h3>
+              <p class="project-desc">
+                Studio edit gambar 4-in-1 berbasis TypeScript: hapus background otomatis/Magic Wand,
+                kompres massal WebP/JPG/PNG, social crop siap pakai, &amp; filter warna 100% lokal di browser.
+              </p>
+              <div class="project-tech">
+                <span>TypeScript</span>
+                <span>BG Remover</span>
+                <span>Batch Compress</span>
+                <span>HTML5 Canvas</span>
+              </div>
+              <div class="project-links">
+                <a href="apps/image-studio/" target="_blank" rel="noopener" class="project-link">
+                  Live Demo &rarr;
+                </a>
+                <button type="button" class="project-link secondary project-detail-btn" data-project="imagestudio">
+                  Lihat Detail
+                </button>
+              </div>
+            </div>
+          </article>
+
           <!-- Photobox Studio (Live Demo - TypeScript) -->
           <article class="project-card card reveal" data-category="web" data-project="photobox" tabindex="0">
             <div class="project-thumb thumb-pink">
@@ -849,6 +886,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261206c"></script>
+  <script src="script.js?v=20261206d"></script>
 </body>
 </html>
