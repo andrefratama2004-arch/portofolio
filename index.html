@@ -21,7 +21,7 @@
   />
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="style.css?v=20261206d" />
+  <link rel="stylesheet" href="style.css?v=20261206e" />
 </head>
 <body>
   <!-- Garis indikator progress scroll -->
@@ -347,6 +347,48 @@
 
         <!-- Daftar Proyek dari Workspace -->
         <div class="projects-grid" id="projectsGrid">
+          <!-- ScreenCraft Pro (Live Demo - TypeScript) -->
+          <article class="project-card card reveal" data-category="web" data-project="screencraft" tabindex="0">
+            <div class="project-thumb thumb-screencraft">
+              <span class="project-badge badge-live">Live Web App</span>
+              <div class="thumb-mockup mockup-screencraft" aria-hidden="true">
+                <div class="sc-screen">
+                  <div class="sc-topbar">
+                    <span class="sc-rec-dot"></span>
+                    <span class="sc-bar"></span>
+                  </div>
+                  <div class="sc-lines">
+                    <span></span>
+                    <span class="short"></span>
+                  </div>
+                  <div class="sc-webcam"></div>
+                </div>
+                <div class="sc-pill">REC 1080P</div>
+              </div>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">ScreenCraft Pro — Perekam Layar &amp; Webcam</h3>
+              <p class="project-desc">
+                Perekam layar bergaya Screen Studio berbasis TypeScript dengan latar gradien,
+                webcam bubble bisa digeser, anotasi coretan live, &amp; audio mic + sistem 100% lokal di browser.
+              </p>
+              <div class="project-tech">
+                <span>TypeScript</span>
+                <span>Screen Recorder</span>
+                <span>Webcam Bubble</span>
+                <span>Live Annotation</span>
+              </div>
+              <div class="project-links">
+                <a href="apps/screencraft-pro/" target="_blank" rel="noopener" class="project-link">
+                  Live Demo &rarr;
+                </a>
+                <button type="button" class="project-link secondary project-detail-btn" data-project="screencraft">
+                  Lihat Detail
+                </button>
+              </div>
+            </div>
+          </article>
+
           <!-- Smart Image Studio (Live Demo - TypeScript) -->
           <article class="project-card card reveal" data-category="web" data-project="imagestudio" tabindex="0">
             <div class="project-thumb thumb-studio">
@@ -886,6 +928,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261206d"></script>
+  <script src="script.js?v=20261206e"></script>
 </body>
 </html>

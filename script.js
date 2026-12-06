@@ -609,6 +609,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 11. Modal Detail Proyek
   const projectData = {
+    screencraft: {
+      badge: "Live Web App · TypeScript",
+      title: "ScreenCraft Pro — Perekam Layar & Webcam",
+      desc: "Aplikasi web perekam layar bergaya Screen Studio yang dibangun menggunakan TypeScript: dilengkapi latar belakang studio gradien, webcam bubble yang bisa digeser bebas, anotasi coretan live saat merekam, mixing audio mic + sistem, serta ekspor video HD 100% lokal di browser tanpa upload ke server.",
+      features: [
+        "Rekam Layar, Jendela, atau Tab dalam resolusi 1080p/720p (30/60 FPS) dengan Web Worker clock agar video tetap mulus walau berpindah tab",
+        "Latar Studio Profesional: 8 preset gradien & mode Full Layar, pengaturan padding, sudut melengkung, bayangan 3D, serta watermark credit otomatis",
+        "Webcam Bubble Interaktif: bentuk Bulat, Kotak, atau 16:9, bisa digeser langsung (drag & drop) di kanvas, mode mirror, dan bingkai elegan",
+        "Anotasi Live (Pena, Stabilo, Panah, Kotak, Undo Ctrl+Z) & Audio Mixer Web Audio API (Mikrofon + Audio Sistem) 100% lokal dengan CSP strict",
+      ],
+      tech: ["TypeScript", "Screen Recorder", "Webcam Bubble", "Live Annotation"],
+      demoUrl: "apps/screencraft-pro/",
+    },
     imagestudio: {
       badge: "Live Web App · TypeScript",
       title: "Smart Image Studio — BG Remover & Editor",
