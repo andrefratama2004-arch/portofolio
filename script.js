@@ -846,8 +846,8 @@ document.addEventListener("DOMContentLoaded", () => {
         phase: 0.4,
         height: 0.38,
         colorTop: "rgba(16, 185, 129, 0)",
-        colorMid: "rgba(16, 185, 129, 0.20)",
-        colorEdge: "rgba(56, 189, 248, 0.34)",
+        colorMid: "rgba(16, 185, 129, 0.30)",
+        colorEdge: "rgba(56, 189, 248, 0.48)",
         colorBottom: "rgba(6, 182, 212, 0)",
       },
       {
@@ -860,8 +860,8 @@ document.addEventListener("DOMContentLoaded", () => {
         phase: 2.1,
         height: 0.42,
         colorTop: "rgba(56, 189, 248, 0)",
-        colorMid: "rgba(56, 189, 248, 0.18)",
-        colorEdge: "rgba(99, 102, 241, 0.30)",
+        colorMid: "rgba(56, 189, 248, 0.26)",
+        colorEdge: "rgba(99, 102, 241, 0.42)",
         colorBottom: "rgba(99, 102, 241, 0)",
       },
       {
@@ -874,8 +874,8 @@ document.addEventListener("DOMContentLoaded", () => {
         phase: 4.0,
         height: 0.36,
         colorTop: "rgba(99, 102, 241, 0)",
-        colorMid: "rgba(129, 140, 248, 0.15)",
-        colorEdge: "rgba(168, 85, 247, 0.24)",
+        colorMid: "rgba(129, 140, 248, 0.22)",
+        colorEdge: "rgba(168, 85, 247, 0.34)",
         colorBottom: "rgba(168, 85, 247, 0)",
       },
       {
@@ -888,8 +888,8 @@ document.addEventListener("DOMContentLoaded", () => {
         phase: 1.2,
         height: 0.34,
         colorTop: "rgba(6, 182, 212, 0)",
-        colorMid: "rgba(6, 182, 212, 0.14)",
-        colorEdge: "rgba(52, 211, 153, 0.22)",
+        colorMid: "rgba(6, 182, 212, 0.22)",
+        colorEdge: "rgba(52, 211, 153, 0.34)",
         colorBottom: "rgba(15, 23, 42, 0)",
       },
     ];
