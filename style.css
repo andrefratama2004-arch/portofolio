@@ -36,6 +36,8 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  touch-action: pan-y;
 }
 
 body {
@@ -390,6 +392,10 @@ img {
   width: 1px;
   height: 30px;
   background: var(--border-subtle);
+}
+
+.hero-visual {
+  width: 100%;
 }
 
 /* ================= INTERACTIVE 3D LANYARD ID CARD ================= */
@@ -1137,15 +1143,18 @@ img {
 
   .hero {
     padding: 44px 0 64px;
+    overflow-x: clip;
   }
 
   .hero-visual {
-    max-width: 360px;
+    width: 100%;
+    max-width: 100%;
     margin-inline: auto;
   }
 
   .lanyard-stage {
-    min-height: 490px;
+    min-height: 470px;
+    width: 100%;
   }
 
   .skills-grid {

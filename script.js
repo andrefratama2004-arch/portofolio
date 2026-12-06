@@ -170,8 +170,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const AIR_DRAG = 0.986;
 
     const getAnchor = () => ({
-      x: lanyardStage.clientWidth / 2 || 200,
-      y: -58,
+      x: (lanyardStage.getBoundingClientRect().width || window.innerWidth) / 2,
+      y: window.innerWidth <= 900 ? -12 : -58,
     });
 
     const anchor = getAnchor();
@@ -208,17 +208,26 @@ document.addEventListener("DOMContentLoaded", () => {
       lastCursorY: null,
     };
 
-    // Update titik jangkar saat layar di-resize
-    window.addEventListener("resize", () => {
+    // Update titik jangkar agar selalu tepat di tengah saat layar di-resize / selesai load
+    const recenterAnchor = () => {
       const next = getAnchor();
       const dx = next.x - nodes[0].x;
+      const dy = next.y - nodes[0].y;
       nodes[0].x = next.x;
       nodes[0].y = next.y;
       for (let i = 1; i < NODE_COUNT; i++) {
         nodes[i].x += dx;
         nodes[i].oldX += dx;
+        nodes[i].y += dy;
+        nodes[i].oldY += dy;
       }
-    });
+    };
+
+    window.addEventListener("resize", recenterAnchor);
+    window.addEventListener("load", recenterAnchor);
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(recenterAnchor).observe(lanyardStage);
+    }
 
     // Gerakan kursor di sekitar kartu: memberi dorongan angin halus + miring 3D + kilau holografik
     heroSection.addEventListener("pointermove", (e) => {
