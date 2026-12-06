@@ -992,6 +992,16 @@ img {
   background: linear-gradient(135deg, rgba(244, 63, 94, 0.25), rgba(15, 23, 42, 0.9));
 }
 
+.thumb-teal {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.28), rgba(99, 102, 241, 0.22), rgba(15, 23, 42, 0.92));
+}
+
+.badge-live {
+  color: #a7f3d0 !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
+  background: rgba(6, 78, 59, 0.65) !important;
+}
+
 .project-badge {
   position: absolute;
   top: 14px;
@@ -1477,6 +1487,77 @@ img {
   height: 14px;
   border-radius: 5px;
   background: rgba(244, 63, 94, 0.35);
+}
+
+.mockup-shield {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.shield-card {
+  position: relative;
+  width: 170px;
+  height: 106px;
+  border-radius: 14px;
+  background: rgba(7, 11, 20, 0.88);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  padding: 16px 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+}
+
+.shield-watermark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: rgba(56, 189, 248, 0.42);
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+.shield-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shield-lines span {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.28);
+}
+
+.shield-lines span:nth-child(1) { width: 58%; background: rgba(52, 211, 153, 0.55); }
+.shield-lines span:nth-child(2) { width: 82%; }
+.shield-lines span:nth-child(3) { width: 44%; }
+
+.shield-check {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #34d399, #06b6d4);
+  color: #060913;
+  font-weight: 800;
+  font-size: 1rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.5);
+}
+
+.hidden {
+  display: none !important;
 }
 
 /* ================= MODAL DETAIL PROYEK ================= */

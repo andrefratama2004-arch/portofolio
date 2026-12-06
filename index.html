@@ -94,7 +94,7 @@
 
           <div class="hero-stats">
             <div class="stat-item">
-              <span class="stat-number">6+</span>
+              <span class="stat-number">7+</span>
               <span class="stat-label">Proyek Dibuat</span>
             </div>
             <div class="stat-divider"></div>
@@ -347,6 +347,43 @@
 
         <!-- Daftar Proyek dari Workspace -->
         <div class="projects-grid" id="projectsGrid">
+          <!-- Proyek #1: Watermark Aman (Live Demo) -->
+          <article class="project-card card reveal" data-category="web" data-project="watermark" tabindex="0">
+            <div class="project-thumb thumb-teal">
+              <span class="project-badge badge-live">Live Web App</span>
+              <div class="thumb-mockup mockup-shield" aria-hidden="true">
+                <div class="shield-card">
+                  <div class="shield-watermark">VERIFIKASI</div>
+                  <div class="shield-lines">
+                    <span></span><span></span><span></span>
+                  </div>
+                </div>
+                <div class="shield-check">&#10003;</div>
+              </div>
+            </div>
+            <div class="project-body">
+              <h3 class="project-title">Watermark Aman — KTP &amp; Dokumen Digital</h3>
+              <p class="project-desc">
+                Alat web untuk memberi watermark verifikasi &amp; sensor area sensitif pada KTP,
+                KK, SIM, dan dokumen penting 100% di browser tanpa upload ke server.
+              </p>
+              <div class="project-tech">
+                <span>HTML5 Canvas</span>
+                <span>JavaScript</span>
+                <span>CSP Strict</span>
+                <span>Offline Ready</span>
+              </div>
+              <div class="project-links">
+                <a href="apps/watermark-aman/" target="_blank" rel="noopener" class="project-link">
+                  Live Demo &rarr;
+                </a>
+                <button type="button" class="project-link secondary project-detail-btn" data-project="watermark">
+                  Lihat Detail
+                </button>
+              </div>
+            </div>
+          </article>
+
           <!-- Proyek 1: Pontren & Mobile Santri -->
           <article class="project-card card reveal" data-category="apk" data-project="pontren" tabindex="0">
             <div class="project-thumb thumb-emerald">
@@ -673,6 +710,9 @@
       </div>
 
       <div class="modal-actions">
+        <a href="#" target="_blank" rel="noopener" class="btn btn-primary hidden" id="modalDemoBtn">
+          Buka Live Demo &rarr;
+        </a>
         <a href="#" target="_blank" rel="noopener" class="btn btn-primary" id="modalWaBtn">
           Minta Demo via WhatsApp &rarr;
         </a>

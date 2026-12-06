@@ -609,6 +609,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 11. Modal Detail Proyek
   const projectData = {
+    watermark: {
+      badge: "Live Web App · Proyek #1",
+      title: "Watermark Aman — KTP & Dokumen Digital",
+      desc: "Aplikasi web untuk melindungi foto KTP, KK, SIM, NPWP, ijazah, dan dokumen penting dengan watermark verifikasi & sensor pikselasi langsung di browser. Dirancang dengan privasi ketat tanpa upload ke server.",
+      features: [
+        "100% diproses lokal di browser dengan header keamanan CSP (connect-src 'none')",
+        "Mode sensor pikselasi (mosaic) untuk menutupi NIK, tanda tangan, atau data sensitif",
+        "Metadata EXIF (lokasi GPS & tipe HP) otomatis dihapus saat gambar diunduh",
+        "4 template cepat, tanggal otomatis, mode pola anti-crop, dan tombol hapus memori",
+      ],
+      tech: ["HTML5 Canvas", "JavaScript", "CSP Strict", "Offline Ready"],
+      demoUrl: "apps/watermark-aman/",
+    },
     pontren: {
       badge: "Web & APK",
       title: "Pesantren Digital (Pontren & Mobile Santri)",
@@ -685,6 +698,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const modalDesc = document.getElementById("modalDesc");
   const modalFeatures = document.getElementById("modalFeatures");
   const modalTech = document.getElementById("modalTech");
+  const modalDemoBtn = document.getElementById("modalDemoBtn");
   const modalWaBtn = document.getElementById("modalWaBtn");
   const modalCloseBtn = document.getElementById("modalCloseBtn");
   const modalCloseSecondary = document.getElementById("modalCloseSecondary");
@@ -698,6 +712,19 @@ document.addEventListener("DOMContentLoaded", () => {
     modalDesc.textContent = item.desc;
     modalFeatures.innerHTML = item.features.map((f) => `<li>${f}</li>`).join("");
     modalTech.innerHTML = item.tech.map((t) => `<span>${t}</span>`).join("");
+
+    if (modalDemoBtn) {
+      if (item.demoUrl) {
+        modalDemoBtn.href = item.demoUrl;
+        modalDemoBtn.classList.remove("hidden");
+        modalWaBtn.classList.remove("btn-primary");
+        modalWaBtn.classList.add("btn-secondary");
+      } else {
+        modalDemoBtn.classList.add("hidden");
+        modalWaBtn.classList.add("btn-primary");
+        modalWaBtn.classList.remove("btn-secondary");
+      }
+    }
 
     const waText = encodeURIComponent(
       `Halo Andre, saya tertarik melihat demo proyek "${item.title}" dari portofolio kamu.`
