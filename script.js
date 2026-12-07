@@ -1565,7 +1565,11 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   };
 
-  const handleAiQuestion = (text) => {
+  // URL Backend Cloudflare Worker (Gemini AI aktif; otomatis fallback ke otak lokal jika offline)
+  const AI_BACKEND_URL = "https://andre-ai.andrefratama2004.workers.dev";
+  const aiHistory = [];
+
+  const handleAiQuestion = async (text) => {
     const clean = text.trim();
     if (!clean) return;
     appendAiMessage("user", clean);
@@ -1576,11 +1580,49 @@ document.addEventListener("DOMContentLoaded", () => {
     aiMessages?.appendChild(typing);
     scrollAiToBottom();
 
+    // Jika backend Gemini (Cloudflare Worker) sudah dipasang, pakai AI beneran!
+    if (AI_BACKEND_URL) {
+      try {
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 12000);
+
+        const res = await fetch(AI_BACKEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: clean,
+            history: aiHistory.slice(-6),
+          }),
+          signal: controller.signal,
+        });
+        window.clearTimeout(timer);
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.reply) {
+            typing.remove();
+            aiHistory.push({ role: "user", text: clean });
+            aiHistory.push({ role: "model", text: data.reply });
+
+            // Sertakan tombol aksi relevan jika pertanyaan menyinggung proyek/kontak
+            const localHint = getAiReply(clean);
+            appendAiMessage("bot", data.reply, localHint.actions || []);
+            return;
+          }
+        }
+      } catch {
+        // Jika offline / timeout / kuota habis, otomatis fallback ke otak lokal di bawah
+      }
+    }
+
+    // Fallback mulus ke otak lokal (tidak pernah error)
     const reply = getAiReply(clean);
     const naturalDelay = Math.min(950, Math.max(460, reply.text.length * 3.8));
 
     window.setTimeout(() => {
       typing.remove();
+      aiHistory.push({ role: "user", text: clean });
+      aiHistory.push({ role: "model", text: reply.text });
       appendAiMessage("bot", reply.text, reply.actions || []);
     }, naturalDelay);
   };
