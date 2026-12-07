@@ -22,9 +22,23 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261207f" />
 </head>
 <body>
+  <!-- Arahan Putar Layar Miring (Landscape) Khusus HP Mode Tegak -->
+  <div class="rotate-prompt hidden" id="rotatePrompt" role="dialog" aria-modal="true">
+    <div class="rotate-card">
+      <div class="rotate-phone-icon" aria-hidden="true">📱</div>
+      <h2>Putar Layar ke Mode Miring</h2>
+      <p>
+        Main <strong>Nusantara Quest 3D</strong> jauh lebih seru &amp; lega dalam posisi layar miring (<em>Landscape</em>)!
+      </p>
+      <div class="rotate-actions">
+        <button type="button" class="btn btn-primary" id="enterLandscapeBtn">📱 Mode Miring &amp; Layar Penuh</button>
+        <button type="button" class="btn btn-secondary" id="dismissRotateBtn">Tetap Mode Tegak</button>
+      </div>
+    </div>
+  </div>
   <!-- ================= TOP HUD ================= -->
   <header class="hud-bar">
     <div class="container hud-inner">
@@ -94,15 +108,17 @@
         </div>
       </div>
 
-      <!-- Kontrol Sentuh (terlihat di bawah kanvas & tetap muncul saat Fullscreen di HP!) -->
+      <!-- Kontrol Sentuh: KIRI = Lompat & Turun | KANAN = Mundur & Maju -->
       <div class="touch-controls" id="touchControls" aria-label="Kontrol sentuh">
-        <div class="touch-left">
-          <button type="button" class="touch-btn" id="btnLeft" aria-label="Jalan Kiri">◀</button>
-          <button type="button" class="touch-btn" id="btnDown" aria-label="Masuk Terowongan">▼</button>
-          <button type="button" class="touch-btn" id="btnRight" aria-label="Jalan Kanan">▶</button>
+        <div class="touch-group touch-left">
+          <button type="button" class="touch-btn touch-jump" id="btnJump" aria-label="Lompat">▲ LOMPAT</button>
+          <button type="button" class="touch-btn" id="btnDown" aria-label="Turun / Masuk Terowongan">▼</button>
         </div>
         <div class="touch-hint">Berdiri di atas <strong>Terowongan</strong> lalu tekan <strong>▼ / S</strong> untuk ruang rahasia!</div>
-        <button type="button" class="touch-btn touch-jump" id="btnJump" aria-label="Lompat">▲ LOMPAT</button>
+        <div class="touch-group touch-right">
+          <button type="button" class="touch-btn" id="btnLeft" aria-label="Mundur / Kiri">◀</button>
+          <button type="button" class="touch-btn" id="btnRight" aria-label="Maju / Kanan">▶</button>
+        </div>
       </div>
     </div>
   </main>
@@ -118,6 +134,6 @@
     </div>
   </footer>
 
-  <script type="module" src="dist/main.js"></script>
+  <script type="module" src="dist/main.js?v=20261207f"></script>
 </body>
 </html>

@@ -109,6 +109,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnDown = getEl("btnDown");
     const btnRight = getEl("btnRight");
     const btnJump = getEl("btnJump");
+    const rotatePrompt = document.getElementById("rotatePrompt");
+    const enterLandscapeBtn = document.getElementById("enterLandscapeBtn");
+    const dismissRotateBtn = document.getElementById("dismissRotateBtn");
     const sfx = new RetroAudio();
     const quizDeck = new QuizDeck();
     const VIEW_W = canvas.width;
@@ -208,23 +211,79 @@ document.addEventListener("DOMContentLoaded", () => {
             btn.textContent = completedWorlds.has(idx) ? `✓ ${WORLDS[idx].shortName}` : WORLDS[idx].shortName;
         });
     };
-    // Layar Penuh (Fullscreen)
+    // Layar Penuh (Fullscreen) + Kunci Orientasi Miring (Landscape) otomatis di HP
+    const isTouchMobile = () => ("ontouchstart" in window || navigator.maxTouchPoints > 0) && Math.min(window.innerWidth, window.innerHeight) <= 900;
+    let rotateDismissed = false;
+    const lockLandscape = async () => {
+        try {
+            const orient = screen.orientation;
+            if (orient && typeof orient.lock === "function") {
+                await orient.lock("landscape");
+            }
+        }
+        catch {
+            // Beberapa browser HP (seperti iOS Safari) tidak mendukung lock API
+        }
+    };
+    const unlockOrientation = () => {
+        try {
+            if (screen.orientation && typeof screen.orientation.unlock === "function") {
+                screen.orientation.unlock();
+            }
+        }
+        catch {
+            // Abaikan
+        }
+    };
+    const updateRotatePrompt = () => {
+        if (!rotatePrompt)
+            return;
+        const isPortrait = window.innerHeight > window.innerWidth;
+        const shouldShow = isTouchMobile() && isPortrait && !rotateDismissed && !document.fullscreenElement;
+        rotatePrompt.classList.toggle("hidden", !shouldShow);
+    };
     const toggleFullscreen = async () => {
         try {
-            if (!document.fullscreenElement)
+            if (!document.fullscreenElement) {
                 await gameFrame.requestFullscreen();
-            else
+                if (isTouchMobile())
+                    await lockLandscape();
+            }
+            else {
+                unlockOrientation();
                 await document.exitFullscreen();
+            }
         }
         catch {
             // Abaikan jika browser membatasi fullscreen
         }
     };
+    enterLandscapeBtn?.addEventListener("click", async () => {
+        rotateDismissed = true;
+        rotatePrompt?.classList.add("hidden");
+        try {
+            if (!document.fullscreenElement)
+                await gameFrame.requestFullscreen();
+            await lockLandscape();
+        }
+        catch {
+            // Jika ditolak browser, tetap sembunyikan prompt agar pemain bisa putar HP manual
+        }
+    });
+    dismissRotateBtn?.addEventListener("click", () => {
+        rotateDismissed = true;
+        rotatePrompt?.classList.add("hidden");
+    });
+    window.addEventListener("resize", updateRotatePrompt);
+    window.addEventListener("orientationchange", updateRotatePrompt);
     fullscreenBtn.addEventListener("click", () => void toggleFullscreen());
     fsFloatBtn.addEventListener("click", () => void toggleFullscreen());
     document.addEventListener("fullscreenchange", () => {
         const isFs = Boolean(document.fullscreenElement);
         fsFloatBtn.textContent = isFs ? "✕ Keluar Fullscreen" : "⛶ Layar Penuh";
+        if (!isFs)
+            unlockOrientation();
+        updateRotatePrompt();
     });
     const updateHud = () => {
         const solved = qBlocks.filter((q) => q.used).length;
@@ -1676,5 +1735,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     renderWorldStrip();
     initWorld(0, true);
+    updateRotatePrompt();
     window.requestAnimationFrame(loop);
 });
