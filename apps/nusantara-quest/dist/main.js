@@ -539,22 +539,47 @@ document.addEventListener("DOMContentLoaded", () => {
         if (e.code === "ArrowDown" || e.code === "KeyS")
             keys.down = false;
     });
-    // Kontrol Sentuh HP / Mouse
+    // Kontrol Sentuh HP / Tablet / Mouse (mendukung multi-touch: tahan jalan sambil lompat!)
     const bindHold = (btn, dir) => {
-        const on = (e) => { e.preventDefault(); keys[dir] = true; };
-        const off = () => { keys[dir] = false; };
-        btn.addEventListener("pointerdown", on);
-        btn.addEventListener("pointerup", off);
-        btn.addEventListener("pointerleave", off);
-        btn.addEventListener("pointercancel", off);
+        const activePointers = new Set();
+        const press = (e) => {
+            e.preventDefault();
+            activePointers.add(e.pointerId);
+            keys[dir] = true;
+            btn.classList.add("pressed");
+            try {
+                btn.setPointerCapture(e.pointerId);
+            }
+            catch {
+                // Abaikan jika browser tidak mendukung pointer capture
+            }
+        };
+        const release = (e) => {
+            activePointers.delete(e.pointerId);
+            if (activePointers.size === 0) {
+                keys[dir] = false;
+                btn.classList.remove("pressed");
+            }
+        };
+        btn.addEventListener("pointerdown", press);
+        btn.addEventListener("pointerup", release);
+        btn.addEventListener("pointercancel", release);
+        btn.addEventListener("lostpointercapture", release);
+        btn.addEventListener("contextmenu", (e) => e.preventDefault());
     };
     bindHold(btnLeft, "left");
     bindHold(btnRight, "right");
     bindHold(btnDown, "down");
     btnJump.addEventListener("pointerdown", (e) => {
         e.preventDefault();
+        btnJump.classList.add("pressed");
         doJump();
     });
+    const releaseJump = () => btnJump.classList.remove("pressed");
+    btnJump.addEventListener("pointerup", releaseJump);
+    btnJump.addEventListener("pointercancel", releaseJump);
+    btnJump.addEventListener("pointerleave", releaseJump);
+    btnJump.addEventListener("contextmenu", (e) => e.preventDefault());
     const overlap = (ax, ay, aw, ah, bx, by, bw, bh) => ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
     const damagePlayer = (fellInPit = false) => {
         if (!fellInPit && player.invuln > 0)
