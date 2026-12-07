@@ -1091,4 +1091,507 @@ document.addEventListener("DOMContentLoaded", () => {
     updateScrollState();
     requestAnimationFrame(drawAurora);
   }
+
+  // 14. Command Palette (Ctrl + K) — Pencarian Cepat Proyek & Aksi
+  const cmdTriggerBtn = document.getElementById("cmdTriggerBtn");
+  const cmdBackdrop = document.getElementById("cmdBackdrop");
+  const cmdInput = document.getElementById("cmdInput");
+  const cmdList = document.getElementById("cmdList");
+
+  // 15. Asisten AI Andre (Floating Chat 100% Lokal)
+  const aiLauncher = document.getElementById("aiLauncher");
+  const aiPanel = document.getElementById("aiPanel");
+  const aiCloseBtn = document.getElementById("aiCloseBtn");
+  const aiMessages = document.getElementById("aiMessages");
+  const aiChips = document.getElementById("aiChips");
+  const aiForm = document.getElementById("aiForm");
+  const aiInput = document.getElementById("aiInput");
+
+  let aiInitialized = false;
+
+  const scrollAiToBottom = () => {
+    if (aiMessages) {
+      aiMessages.scrollTop = aiMessages.scrollHeight;
+    }
+  };
+
+  const appendAiMessage = (role, text, actions = []) => {
+    if (!aiMessages) return;
+    const bubble = document.createElement("div");
+    bubble.className = `ai-msg ${role === "user" ? "ai-msg-user" : "ai-msg-bot"}`;
+    bubble.textContent = text;
+
+    if (actions.length > 0) {
+      const actionsWrap = document.createElement("div");
+      actionsWrap.className = "ai-msg-actions";
+      actions.forEach((act) => {
+        if (act.href) {
+          const link = document.createElement("a");
+          link.className = "ai-action-btn";
+          link.href = act.href;
+          if (act.external) {
+            link.target = "_blank";
+            link.rel = "noopener";
+          }
+          link.textContent = act.label;
+          actionsWrap.appendChild(link);
+        } else if (act.onClick) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ai-action-btn";
+          btn.textContent = act.label;
+          btn.addEventListener("click", act.onClick);
+          actionsWrap.appendChild(btn);
+        }
+      });
+      bubble.appendChild(actionsWrap);
+    }
+
+    aiMessages.appendChild(bubble);
+    scrollAiToBottom();
+  };
+
+  const openAiPanel = () => {
+    if (!aiPanel || !aiLauncher) return;
+    aiPanel.classList.add("open");
+    aiPanel.setAttribute("aria-hidden", "false");
+    aiLauncher.setAttribute("aria-expanded", "true");
+    if (!aiInitialized) {
+      aiInitialized = true;
+      appendAiMessage(
+        "bot",
+        "Halo! Saya Asisten AI Andre Fratama 👋\nTanya apa saja tentang profil Andre, skill, 12+ proyek (Web & Android APK), atau langsung coba Live Demo!",
+        [
+          { label: "🎬 ScreenCraft Pro", href: "apps/screencraft-pro/", external: true },
+          { label: "✨ Lihat Semua Proyek", onClick: () => document.getElementById("proyek")?.scrollIntoView({ behavior: "smooth" }) },
+        ]
+      );
+    }
+    setTimeout(() => aiInput?.focus(), 160);
+  };
+
+  const closeAiPanel = () => {
+    if (!aiPanel || !aiLauncher) return;
+    aiPanel.classList.remove("open");
+    aiPanel.setAttribute("aria-hidden", "true");
+    aiLauncher.setAttribute("aria-expanded", "false");
+  };
+
+  const getAiReply = (rawText) => {
+    const q = rawText.toLowerCase().trim();
+    const has = (words) => words.some((w) => q.includes(w));
+
+    if (has(["halo", "hai", "hello", "hi", "assalam", "pagi", "siang", "sore", "malam", "tes"])) {
+      return {
+        text: "Halo! Selamat datang di portofolio Andre Fratama 🙌\nAda yang ingin kamu tahu soal proyek, keahlian, atau mau diskusi bikin website/APK?",
+        actions: [
+          { label: "🚀 Proyek Unggulan", onClick: () => handleAiQuestion("Proyek terbaik Andre apa saja?") },
+          { label: "💬 Chat WhatsApp", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20melihat%20portofolio%20kamu.", external: true },
+        ],
+      };
+    }
+
+    if (has(["screencraft", "rekam", "screen", "webcam", "video"])) {
+      return {
+        text: "ScreenCraft Pro adalah perekam layar & kamera studio bergaya Screen Studio yang dibangun dengan TypeScript — mendukung latar gradien, webcam bubble drag & drop, anotasi live, audio mic+sistem, serta mode Slide & Portrait HP!",
+        actions: [
+          { label: "Buka Live Demo →", href: "apps/screencraft-pro/", external: true },
+          { label: "Lihat Detail", onClick: () => openProjectModal("screencraft") },
+        ],
+      };
+    }
+
+    if (has(["image studio", "hapus background", "bg remover", "kompres", "edit gambar"])) {
+      return {
+        text: "Smart Image Studio adalah editor gambar 4-in-1 berbasis TypeScript: BG Remover otomatis/Magic Wand, kompres massal WebP/JPG/PNG, Social Crop preset, dan filter warna 100% lokal di browser.",
+        actions: [
+          { label: "Buka Live Demo →", href: "apps/image-studio/", external: true },
+          { label: "Lihat Detail", onClick: () => openProjectModal("imagestudio") },
+        ],
+      };
+    }
+
+    if (has(["photobox", "strip foto", "kamera"])) {
+      return {
+        text: "Photobox Studio adalah photobox online dengan kamera live, timer 3-2-1, 12 template bingkai estetik, 5 layout, 6 filter, dan stiker — 100% lokal tanpa upload server.",
+        actions: [
+          { label: "Buka Live Demo →", href: "apps/photobox-studio/", external: true },
+          { label: "Lihat Detail", onClick: () => openProjectModal("photobox") },
+        ],
+      };
+    }
+
+    if (has(["cv", "ats", "resume", "lamar"])) {
+      return {
+        text: "CVPro ATS membantu membuat CV profesional yang lolos sistem ATS dengan 10 pilihan template, skor kesiapan ATS real-time, dan ekspor PDF vektor tajam.",
+        actions: [
+          { label: "Buka Live Demo →", href: "apps/cv-ats/", external: true },
+          { label: "Lihat Detail", onClick: () => openProjectModal("cvats") },
+        ],
+      };
+    }
+
+    if (has(["ttd", "tanda tangan", "signature"])) {
+      return {
+        text: "TTD Digital adalah pembuat tanda tangan digital (tulis tangan halus & ketik kaligrafi) dengan auto-crop dan unduh PNG/SVG transparan 100% lokal.",
+        actions: [
+          { label: "Buka Live Demo →", href: "apps/ttd-digital/", external: true },
+          { label: "Lihat Detail", onClick: () => openProjectModal("ttd") },
+        ],
+      };
+    }
+
+    if (has(["watermark", "ktp", "sensor", "dokumen"])) {
+      return {
+        text: "Watermark Aman melindungi foto KTP, KK, SIM, & dokumen penting dengan watermark verifikasi + sensor pikselasi langsung di browser tanpa upload server.",
+        actions: [
+          { label: "Buka Live Demo →", href: "apps/watermark-aman/", external: true },
+          { label: "Lihat Detail", onClick: () => openProjectModal("watermark") },
+        ],
+      };
+    }
+
+    if (has(["apk", "android", "mobile", "react native", "expo", "hp"])) {
+      return {
+        text: "Ya! Andre berpengalaman membangun aplikasi Android (APK) menggunakan React Native, Expo, & TypeScript yang terhubung ke backend Laravel/Node.js & MySQL — seperti Pesantren Digital (Mobile Santri), Radar Mesin Waktu, dan Mobile JB Radio.",
+        actions: [
+          { label: "Lihat Proyek APK", onClick: () => {
+            document.querySelector('.filter-btn[data-filter="apk"]')?.click();
+            document.getElementById("proyek")?.scrollIntoView({ behavior: "smooth" });
+            closeAiPanel();
+          }},
+          { label: "Diskusi via WA →", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20ingin%20diskusi%20pembuatan%20aplikasi%20Android%20APK.", external: true },
+        ],
+      };
+    }
+
+    if (has(["skill", "keahlian", "tech", "stack", "bahasa", "framework", "laravel", "typescript", "node", "php"])) {
+      return {
+        text: "Keahlian utama Andre Fratama:\n• Frontend: TypeScript, JavaScript, HTML5 Canvas, CSS3, Vite, Responsive UI\n• Mobile (APK): React Native, Expo, Android Build\n• Backend & DB: PHP, Laravel, Node.js, MySQL, REST API",
+        actions: [
+          { label: "Lihat Bagian Keahlian", onClick: () => {
+            document.getElementById("keahlian")?.scrollIntoView({ behavior: "smooth" });
+            closeAiPanel();
+          }},
+        ],
+      };
+    }
+
+    if (has(["siapa", "andre", "profil", "tentang", "kuliah", "kampus", "unu", "asal", "riau", "kampar"])) {
+      return {
+        text: "Andre Fratama adalah Web & Mobile App Developer asal Kampar, Riau yang menempuh pendidikan di Universitas Nahdlatul Ulama (UNU) Yogyakarta. Ia fokus membangun website & aplikasi Android yang cepat, rapi, dan bermanfaat nyata.",
+        actions: [
+          { label: "Baca Tentang Saya", onClick: () => {
+            document.getElementById("tentang")?.scrollIntoView({ behavior: "smooth" });
+            closeAiPanel();
+          }},
+        ],
+      };
+    }
+
+    if (has(["proyek", "project", "karya", "terbaik", "unggulan", "demo", "portfolio", "portofolio"])) {
+      return {
+        text: "Andre sudah membangun 12 proyek — termasuk 6 Live Web App yang bisa langsung dicoba sekarang di browser:\n1. ScreenCraft Pro (Perekam Layar & Webcam)\n2. Smart Image Studio (BG Remover & Editor)\n3. Photobox Studio (12 Template)\n4. CVPro ATS, TTD Digital & Watermark Aman.",
+        actions: [
+          { label: "🎬 ScreenCraft Pro", href: "apps/screencraft-pro/", external: true },
+          { label: "🖼️ Image Studio", href: "apps/image-studio/", external: true },
+          { label: "Lihat Semua →", onClick: () => {
+            document.getElementById("proyek")?.scrollIntoView({ behavior: "smooth" });
+            closeAiPanel();
+          }},
+        ],
+      };
+    }
+
+    if (has(["kontak", "hubungi", "wa", "whatsapp", "email", "github", "jasa", "harga", "biaya", "order", "hire", "kolaborasi", "kerja"])) {
+      return {
+        text: "Andre terbuka untuk kolaborasi, proyek freelance Website/APK, maupun peluang kerja!\n• WhatsApp: 0852-5918-6322\n• Email: andrefratama2004@gmail.com\n• GitHub: andrefratama2004-arch",
+        actions: [
+          { label: "💬 Chat WhatsApp", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20tertarik%20bekerja%20sama%20dengan%20kamu.", external: true },
+          { label: "📋 Salin Email", onClick: () => document.getElementById("copyEmailBtn")?.click() },
+        ],
+      };
+    }
+
+    return {
+      text: "Menarik! Coba tanyakan tentang:\n• Profil & pendidikan Andre\n• Skill & teknologi (TypeScript, Laravel, Expo)\n• Proyek & Live Demo (ScreenCraft Pro, Image Studio, CVPro ATS, dll)\n• Pembuatan Website / APK & Kontak WhatsApp.",
+      actions: [
+        { label: "🔎 Buka Pencarian (Ctrl+K)", onClick: () => { closeAiPanel(); openCmd(); } },
+        { label: "💬 Tanya Langsung via WA", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20ingin%20bertanya%20tentang%20portofolio%20kamu.", external: true },
+      ],
+    };
+  };
+
+  const handleAiQuestion = (text) => {
+    const clean = text.trim();
+    if (!clean) return;
+    appendAiMessage("user", clean);
+
+    const typing = document.createElement("div");
+    typing.className = "ai-msg ai-msg-bot";
+    typing.textContent = "Mengetik...";
+    aiMessages?.appendChild(typing);
+    scrollAiToBottom();
+
+    window.setTimeout(() => {
+      typing.remove();
+      const reply = getAiReply(clean);
+      appendAiMessage("bot", reply.text, reply.actions || []);
+    }, 340);
+  };
+
+  if (aiLauncher && aiPanel) {
+    aiLauncher.addEventListener("click", () => {
+      if (aiPanel.classList.contains("open")) {
+        closeAiPanel();
+      } else {
+        openAiPanel();
+      }
+    });
+    aiCloseBtn?.addEventListener("click", closeAiPanel);
+
+    aiChips?.querySelectorAll(".ai-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const q = chip.dataset.q || chip.textContent || "";
+        handleAiQuestion(q);
+      });
+    });
+
+    aiForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!aiInput) return;
+      const val = aiInput.value;
+      aiInput.value = "";
+      handleAiQuestion(val);
+    });
+  }
+
+  // Command Palette Data & Interactions
+  const buildCommandItems = () => {
+    const items = [];
+
+    Object.entries(projectData).forEach(([id, item]) => {
+      if (item.demoUrl) {
+        items.push({
+          icon: "🚀",
+          title: `Live Demo: ${item.title}`,
+          sub: item.tech.join(" · "),
+          tag: "Live App",
+          keywords: `${item.title} ${item.tech.join(" ")} demo live`,
+          run: () => window.open(item.demoUrl, "_blank", "noopener"),
+        });
+      }
+      items.push({
+        icon: "📁",
+        title: item.title,
+        sub: item.badge,
+        tag: "Detail",
+        keywords: `${item.title} ${item.badge} ${item.tech.join(" ")} detail`,
+        run: () => openProjectModal(id),
+      });
+    });
+
+    items.push(
+      {
+        icon: "✦",
+        title: "Buka Asisten AI Andre",
+        sub: "Tanya cepat soal profil, skill, dan proyek",
+        tag: "AI Chat",
+        keywords: "ai chat asisten tanya bot",
+        run: () => openAiPanel(),
+      },
+      {
+        icon: "👤",
+        title: "Lompat ke Tentang Saya",
+        sub: "Profil, pendidikan UNU Yogyakarta, & foto Henshin",
+        tag: "Bagian",
+        keywords: "tentang profil bio andre",
+        run: () => document.getElementById("tentang")?.scrollIntoView({ behavior: "smooth" }),
+      },
+      {
+        icon: "⚡",
+        title: "Lompat ke Keahlian",
+        sub: "Frontend, Mobile APK, & Backend Stack",
+        tag: "Bagian",
+        keywords: "keahlian skill teknologi",
+        run: () => document.getElementById("keahlian")?.scrollIntoView({ behavior: "smooth" }),
+      },
+      {
+        icon: "📋",
+        title: "Salin Email Andre",
+        sub: "andrefratama2004@gmail.com",
+        tag: "Aksi",
+        keywords: "email salin copy kontak",
+        run: () => document.getElementById("copyEmailBtn")?.click(),
+      },
+      {
+        icon: "💬",
+        title: "Hubungi via WhatsApp",
+        sub: "0852-5918-6322",
+        tag: "Kontak",
+        keywords: "whatsapp wa chat kontak hubungi",
+        run: () =>
+          window.open(
+            "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20melihat%20portofolio%20kamu.",
+            "_blank",
+            "noopener"
+          ),
+      },
+      {
+        icon: "🐙",
+        title: "Buka Profil GitHub",
+        sub: "github.com/andrefratama2004-arch",
+        tag: "Link",
+        keywords: "github repo kode source",
+        run: () => window.open("https://github.com/andrefratama2004-arch", "_blank", "noopener"),
+      }
+    );
+
+    return items;
+  };
+
+  let allCmdItems = [];
+  let filteredCmdItems = [];
+  let activeCmdIdx = 0;
+
+  const renderCmdList = () => {
+    if (!cmdList) return;
+    cmdList.replaceChildren();
+
+    if (filteredCmdItems.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "cmd-empty";
+      empty.textContent = "Tidak ada hasil yang cocok. Coba kata kunci lain.";
+      cmdList.appendChild(empty);
+      return;
+    }
+
+    filteredCmdItems.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `cmd-item${idx === activeCmdIdx ? " active" : ""}`;
+      btn.setAttribute("role", "option");
+
+      const left = document.createElement("div");
+      left.className = "cmd-item-left";
+
+      const icon = document.createElement("span");
+      icon.className = "cmd-item-icon";
+      icon.textContent = item.icon;
+
+      const textWrap = document.createElement("div");
+      textWrap.className = "cmd-item-text";
+
+      const title = document.createElement("span");
+      title.className = "cmd-item-title";
+      title.textContent = item.title;
+
+      const sub = document.createElement("span");
+      sub.className = "cmd-item-sub";
+      sub.textContent = item.sub;
+
+      textWrap.append(title, sub);
+      left.append(icon, textWrap);
+
+      const tag = document.createElement("span");
+      tag.className = "cmd-item-tag";
+      tag.textContent = item.tag;
+
+      btn.append(left, tag);
+      btn.addEventListener("mouseenter", () => {
+        activeCmdIdx = idx;
+        cmdList.querySelectorAll(".cmd-item").forEach((el, i) => {
+          el.classList.toggle("active", i === activeCmdIdx);
+        });
+      });
+      btn.addEventListener("click", () => {
+        closeCmd();
+        item.run();
+      });
+
+      cmdList.appendChild(btn);
+    });
+  };
+
+  const openCmd = () => {
+    if (!cmdBackdrop || !cmdInput) return;
+    allCmdItems = buildCommandItems();
+    filteredCmdItems = allCmdItems;
+    activeCmdIdx = 0;
+    cmdInput.value = "";
+    renderCmdList();
+    cmdBackdrop.classList.add("open");
+    cmdBackdrop.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    setTimeout(() => cmdInput.focus(), 40);
+  };
+
+  const closeCmd = () => {
+    if (!cmdBackdrop) return;
+    cmdBackdrop.classList.remove("open");
+    cmdBackdrop.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  };
+
+  if (cmdBackdrop && cmdInput) {
+    cmdTriggerBtn?.addEventListener("click", () => {
+      navLinks?.classList.remove("open");
+      menuToggle?.setAttribute("aria-expanded", "false");
+      openCmd();
+    });
+
+    cmdBackdrop.addEventListener("click", (e) => {
+      if (e.target === cmdBackdrop) closeCmd();
+    });
+
+    cmdInput.addEventListener("input", () => {
+      const q = cmdInput.value.toLowerCase().trim();
+      filteredCmdItems = q
+        ? allCmdItems.filter((it) => `${it.title} ${it.sub} ${it.keywords}`.toLowerCase().includes(q))
+        : allCmdItems;
+      activeCmdIdx = 0;
+      renderCmdList();
+    });
+
+    cmdInput.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (filteredCmdItems.length > 0) {
+          activeCmdIdx = (activeCmdIdx + 1) % filteredCmdItems.length;
+          renderCmdList();
+          cmdList?.children[activeCmdIdx]?.scrollIntoView({ block: "nearest" });
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (filteredCmdItems.length > 0) {
+          activeCmdIdx = (activeCmdIdx - 1 + filteredCmdItems.length) % filteredCmdItems.length;
+          renderCmdList();
+          cmdList?.children[activeCmdIdx]?.scrollIntoView({ block: "nearest" });
+        }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const chosen = filteredCmdItems[activeCmdIdx];
+        if (chosen) {
+          closeCmd();
+          chosen.run();
+        }
+      } else if (e.key === "Escape") {
+        closeCmd();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (cmdBackdrop.classList.contains("open")) {
+          closeCmd();
+        } else {
+          openCmd();
+        }
+      } else if (e.key === "Escape") {
+        if (cmdBackdrop.classList.contains("open")) closeCmd();
+        if (aiPanel?.classList.contains("open")) closeAiPanel();
+      }
+    });
+  }
 });

@@ -21,7 +21,7 @@
   />
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="style.css?v=20261206e" />
+  <link rel="stylesheet" href="style.css?v=20261207a" />
 </head>
 <body>
   <!-- Garis indikator progress scroll -->
@@ -42,6 +42,11 @@
         <a href="#tentang" class="nav-link">Tentang</a>
         <a href="#keahlian" class="nav-link">Keahlian</a>
         <a href="#proyek" class="nav-link">Proyek</a>
+        <button type="button" class="cmd-trigger" id="cmdTriggerBtn" title="Buka Pencarian Cepat (Ctrl+K)">
+          <span class="cmd-trigger-icon" aria-hidden="true">⌕</span>
+          <span>Cari</span>
+          <kbd>Ctrl K</kbd>
+        </button>
         <a href="#kontak" class="nav-link nav-cta">Kontak</a>
       </nav>
 
@@ -928,6 +933,77 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261206e"></script>
+  <!-- ================= COMMAND PALETTE (CTRL+K) ================= -->
+  <div class="cmd-backdrop" id="cmdBackdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Pencarian cepat portofolio">
+    <div class="cmd-dialog">
+      <div class="cmd-search-row">
+        <span class="cmd-search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="text"
+          id="cmdInput"
+          class="cmd-input"
+          placeholder="Cari proyek, buka live demo, atau aksi cepat..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <kbd class="cmd-esc">ESC</kbd>
+      </div>
+      <div class="cmd-list" id="cmdList" role="listbox"></div>
+      <div class="cmd-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> Navigasi</span>
+        <span><kbd>Enter</kbd> Buka</span>
+        <span><kbd>Esc</kbd> Tutup</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ASISTEN AI ANDRE (FLOATING CHAT) ================= -->
+  <button
+    type="button"
+    class="ai-launcher"
+    id="aiLauncher"
+    aria-label="Buka Asisten AI Andre Fratama"
+    aria-expanded="false"
+  >
+    <span class="ai-launcher-dot" aria-hidden="true"></span>
+    <span class="ai-launcher-icon" aria-hidden="true">✦</span>
+    <span class="ai-launcher-label">Tanya Andre AI</span>
+  </button>
+
+  <section class="ai-panel" id="aiPanel" aria-hidden="true" aria-label="Chat Asisten AI Andre Fratama">
+    <header class="ai-header">
+      <div class="ai-header-info">
+        <div class="ai-avatar" aria-hidden="true">AI</div>
+        <div>
+          <h3 class="ai-title">Andre AI Assistant</h3>
+          <p class="ai-status"><span class="ai-status-dot"></span> Online · 100% Lokal &amp; Cepat</p>
+        </div>
+      </div>
+      <button type="button" class="ai-close" id="aiCloseBtn" aria-label="Tutup chat">&times;</button>
+    </header>
+
+    <div class="ai-messages" id="aiMessages" aria-live="polite"></div>
+
+    <div class="ai-chips" id="aiChips" aria-label="Pertanyaan cepat">
+      <button type="button" class="ai-chip" data-q="Proyek terbaik Andre apa saja?">Proyek terbaik?</button>
+      <button type="button" class="ai-chip" data-q="Skill dan teknologi yang dikuasai Andre?">Skill &amp; Tech</button>
+      <button type="button" class="ai-chip" data-q="Bisa bikin aplikasi Android APK?">Bisa bikin APK?</button>
+      <button type="button" class="ai-chip" data-q="Bagaimana cara menghubungi Andre?">Kontak &amp; Jasa</button>
+    </div>
+
+    <form class="ai-form" id="aiForm">
+      <input
+        type="text"
+        id="aiInput"
+        class="ai-input"
+        placeholder="Tanya tentang Andre, proyek, atau skill..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="ai-send" aria-label="Kirim pesan">&rarr;</button>
+    </form>
+  </section>
+
+  <script src="script.js?v=20261207a"></script>
 </body>
 </html>
