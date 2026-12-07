@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self';"
+  />
+  <meta name="referrer" content="no-referrer" />
+
+  <title>Nusantara Quest — Game Petualangan Platformer Budaya Indonesia</title>
+  <meta
+    name="description"
+    content="Game petualangan platformer ala Super Mario bertema Budaya & Sejarah Nusantara. Lari, lompat, injak musuh, sundul blok ? untuk kuis budaya, dan rebut Pusaka Nusantara!"
+  />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ================= TOP HUD ================= -->
+  <header class="hud-bar">
+    <div class="container hud-inner">
+      <div class="brand">
+        <span class="brand-icon">🏃‍♂️</span>
+        <span>Nusantara<span class="accent">Quest</span></span>
+      </div>
+
+      <div class="hud-chips">
+        <div class="chip"><span>WORLD</span><strong id="hudWorld">1-1</strong></div>
+        <div class="chip"><span>❓</span><strong id="hudQuiz">0/4</strong></div>
+        <div class="chip"><span>❤️</span><strong id="hudLives">3</strong></div>
+        <div class="chip"><span>🪙</span><strong id="hudCoins">0</strong></div>
+        <div class="chip"><span>SKOR</span><strong id="hudScore">0</strong></div>
+        <button type="button" class="icon-btn" id="fullscreenBtn" title="Layar Penuh">⛶</button>
+        <button type="button" class="icon-btn" id="soundBtn" title="Suara">🔊</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stage-wrap">
+    <!-- Pemilih 7 Pulau Nusantara (diisi otomatis dari data world) -->
+    <div class="world-strip" id="worldStrip" aria-label="Pilih Pulau Nusantara"></div>
+
+    <!-- Kanvas Game Platformer 2.5D/3D -->
+    <div class="game-frame" id="gameFrame">
+      <button type="button" class="fs-float-btn" id="fsFloatBtn" title="Layar Penuh / Keluar">⛶ Layar Penuh</button>
+      <canvas id="gameCanvas" width="960" height="480"></canvas>
+
+      <!-- Overlay Start / Pause / Menang / Kalah -->
+      <div class="game-overlay" id="gameOverlay">
+        <div class="overlay-card">
+          <div class="overlay-badge" id="overlayBadge">WORLD 1-1 · SUMATERA</div>
+          <h1 id="overlayTitle">Candi Muara Takus &amp; Tanah Melayu</h1>
+          <p id="overlayDesc">
+            Jelajahi <strong>7 Pulau Nusantara</strong> bergaya 3D! Lari, lompat (<strong>Double Jump</strong>),
+            dan <strong>sundul blok ? emas</strong> untuk membuka <strong>Gerbang Segel</strong> sebelum melangkah lebih jauh!
+          </p>
+          <div class="controls-legend">
+            <span><kbd>A</kbd>/<kbd>D</kbd> atau <kbd>◀</kbd><kbd>▶</kbd> Jalan</span>
+            <span><kbd>Spasi</kbd>/<kbd>W</kbd>/<kbd>▲</kbd> Lompat (2x)</span>
+            <span><kbd>S</kbd>/<kbd>▼</kbd> Masuk Terowongan</span>
+          </div>
+          <div class="overlay-actions">
+            <button type="button" class="btn btn-primary" id="playBtn">Mulai Main ▶</button>
+            <button type="button" class="btn btn-secondary hidden" id="nextWorldBtn">Lanjut World Berikutnya &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Popup Kuis Cepat saat Menyundul Blok '?' -->
+      <div class="quiz-overlay hidden" id="quizOverlay" role="dialog" aria-modal="true">
+        <div class="quiz-card">
+          <div class="quiz-top">
+            <span class="quiz-badge" id="quizTopic">Blok Budaya ?</span>
+            <span class="quiz-bonus" id="quizBonusText">+250 SKOR &amp; +1 ❤️</span>
+          </div>
+          <h3 id="quizQuestion">Pertanyaan budaya...</h3>
+          <div class="quiz-options" id="quizOptions"></div>
+          <div class="quiz-feedback hidden" id="quizFeedback">
+            <strong id="quizFeedbackTitle">Benar!</strong>
+            <p id="quizFactText"></p>
+            <button type="button" class="btn btn-primary btn-sm" id="quizContinueBtn">
+              Lanjut Lari ▶
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kontrol Sentuh untuk HP / Tablet -->
+    <div class="touch-controls" aria-label="Kontrol sentuh">
+      <div class="touch-left">
+        <button type="button" class="touch-btn" id="btnLeft" aria-label="Jalan Kiri">◀</button>
+        <button type="button" class="touch-btn" id="btnDown" aria-label="Masuk Terowongan">▼</button>
+        <button type="button" class="touch-btn" id="btnRight" aria-label="Jalan Kanan">▶</button>
+      </div>
+      <div class="touch-hint">Berdiri di atas <strong>Terowongan</strong> lalu tekan <strong>▼ / S</strong> untuk masuk ruang rahasia!</div>
+      <button type="button" class="touch-btn touch-jump" id="btnJump" aria-label="Lompat">▲ LOMPAT</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        Dibuat oleh
+        <a href="https://andrefratama2004-arch.github.io/portofolio/" target="_blank" rel="noopener">
+          Andre Fratama
+        </a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="dist/main.js"></script>
+</body>
+</html>

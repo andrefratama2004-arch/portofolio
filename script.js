@@ -609,6 +609,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 11. Modal Detail Proyek
   const projectData = {
+    nusantara: {
+      badge: "Live Web Game · TypeScript",
+      title: "Nusantara Quest — Game Petualangan Budaya 3D",
+      desc: "Game petualangan platformer edukasi bergaya 3D (2.5D isometric extrusion) yang dibangun menggunakan TypeScript & HTML5 Canvas. Pemain menjelajahi 7 Pulau Nusantara, menyundul kotak '?' emas untuk menjawab kuis budaya acak, masuk terowongan ruang rahasia, dan mengumpulkan skor tertinggi.",
+      features: [
+        "7 Pulau Nusantara dengan tema warna & siluet ikon budaya masing-masing: Sumatera, Jawa, Kalimantan, Sulawesi, Bali & Nusra, Maluku, serta Papua",
+        "74+ soal budaya, sejarah, kuliner, rumah adat, dan flora/fauna yang diacak otomatis tanpa pengulangan beserta pengacakan opsi A/B/C/D dan sistem Streak",
+        "Grafis bergaya 3D (balok & tanah extruded, pipa silindris, bayangan jatuh, parallax pegunungan, dan animasi squash & stretch) + efek suara retro Web Audio API",
+        "Mekanisme progres kuis alami: pemain harus membuka kotak '?' sebelum bisa melangkah jauh ke area berikutnya, plus dukungan Fullscreen & kontrol sentuh HP",
+      ],
+      tech: ["TypeScript", "HTML5 Canvas 3D", "7 Pulau Nusantara", "74+ Kuis Budaya"],
+      demoUrl: "apps/nusantara-quest/",
+    },
     screencraft: {
       badge: "Live Web App · TypeScript",
       title: "ScreenCraft Pro — Perekam Layar & Webcam",
@@ -1360,6 +1373,17 @@ document.addEventListener("DOMContentLoaded", () => {
         }),
       },
       {
+        id: "nusantara",
+        keywords: ["nusantara", "quest", "game", "platformer", "kuis", "budaya", "pulau", "mario"],
+        reply: () => ({
+          text: "Nusantara Quest itu game petualangan platformer bergaya 3D buatan Andre pakai TypeScript! Ada 7 Pulau Nusantara (Sumatera sampai Papua), 74+ kuis budaya acak, ruang rahasia terowongan, dan bisa langsung dimainkan di browser.",
+          actions: [
+            { label: "🎮 Main Nusantara Quest →", href: "apps/nusantara-quest/", external: true },
+            { label: "Lihat Detail", onClick: () => openProjectModal("nusantara") },
+          ],
+        }),
+      },
+      {
         id: "screencraft",
         keywords: ["screencraft", "rekam", "screen", "webcam", "video", "recorder"],
         reply: () => ({
@@ -1467,10 +1491,10 @@ document.addEventListener("DOMContentLoaded", () => {
         id: "proyek",
         keywords: ["proyek", "karya", "terbaik", "unggulan", "demo", "portfolio", "portofolio", "hasil"],
         reply: () => ({
-          text: "Total udah ada 12 proyek di sini—dan 6 di antaranya udah Live Web App yang bisa langsung kamu coba sekarang di browser (ScreenCraft Pro, Smart Image Studio, Photobox Studio, CVPro ATS, TTD Digital, sama Watermark Aman). Mau coba yang mana dulu?",
+          text: "Total udah ada 13 proyek di sini—dan 7 di antaranya udah Live Web App/Game yang bisa langsung kamu coba sekarang di browser (Nusantara Quest 3D, ScreenCraft Pro, Smart Image Studio, Photobox Studio, CVPro ATS, TTD Digital, sama Watermark Aman). Mau coba yang mana dulu?",
           actions: [
+            { label: "🎮 Nusantara Quest", href: "apps/nusantara-quest/", external: true },
             { label: "🎬 ScreenCraft Pro", href: "apps/screencraft-pro/", external: true },
-            { label: "📸 Photobox Studio", href: "apps/photobox-studio/", external: true },
             { label: "Lihat Semua →", onClick: () => { document.getElementById("proyek")?.scrollIntoView({ behavior: "smooth" }); closeAiPanel(); } },
           ],
         }),
