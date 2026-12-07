@@ -1153,6 +1153,85 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
+  // Memori percakapan ringan (ingat nama pengunjung & topik terakhir)
+  const aiMemory = {
+    visitorName: "",
+    lastTopic: "",
+  };
+
+  // Normalisasi teks & kamus singkatan/typo umum bahasa Indonesia
+  const slangMap = {
+    gmn: "gimana",
+    bgmn: "bagaimana",
+    brp: "berapa",
+    hrg: "harga",
+    bkin: "bikin",
+    bikinin: "bikin",
+    buatin: "buat",
+    projek: "proyek",
+    project: "proyek",
+    skil: "skill",
+    hoby: "hobi",
+    hobby: "hobi",
+    kulih: "kuliah",
+    krja: "kerja",
+    kontk: "kontak",
+    hub: "hubungi",
+    no: "nomor",
+    tlp: "telepon",
+    makasi: "makasih",
+    tq: "makasih",
+    thx: "makasih",
+    sm: "sama",
+    yg: "yang",
+    dg: "dengan",
+    dgn: "dengan",
+    utk: "untuk",
+    jd: "jadi",
+    jg: "juga",
+    ga: "gak",
+    ngga: "gak",
+    nggak: "gak",
+    tdk: "tidak",
+    bgt: "banget",
+    bgtu: "begitu",
+  };
+
+  const normalizeQuery = (raw) => {
+    const cleaned = raw
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const tokens = cleaned.split(" ").filter(Boolean).map((t) => slangMap[t] || t);
+    return { text: tokens.join(" "), tokens };
+  };
+
+  // Jarak Levenshtein ringan untuk toleransi typo 1 huruf (kata >= 4 huruf)
+  const isFuzzyMatch = (a, b) => {
+    if (a === b) return true;
+    if (a.length < 4 || b.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+    let i = 0;
+    let j = 0;
+    let edits = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) {
+        i++;
+        j++;
+      } else {
+        edits++;
+        if (edits > 1) return false;
+        if (a.length > b.length) i++;
+        else if (b.length > a.length) j++;
+        else {
+          i++;
+          j++;
+        }
+      }
+    }
+    return edits + (a.length - i) + (b.length - j) <= 1;
+  };
+
   const openAiPanel = () => {
     if (!aiPanel || !aiLauncher) return;
     aiPanel.classList.add("open");
@@ -1163,12 +1242,12 @@ document.addEventListener("DOMContentLoaded", () => {
       appendAiMessage(
         "bot",
         pick([
-          "Hai! 👋 Lagi mampir lihat-lihat portofolio Andre ya? Tanya aja santai—mau kepoin proyek, skill, atau mau diskusi bikin web/APK juga boleh.",
-          "Halo! Selamat mampir di tempatnya Andre 😊 Mau tanya soal proyek, kampus, atau lagi butuh bantuan bikin website/aplikasi?",
+          "Hai! 👋 Lagi mampir lihat-lihat portofolio Andre ya? Tanya aja santai—soal proyek, hobi, layanan bikin web/APK, atau mau kolaborasi juga boleh.",
+          "Halo! Selamat mampir di tempatnya Andre 😊 Mau kepoin proyeknya, tanya soal kuliah/hobi, atau mau diskusi bikin web & APK?",
         ]),
         [
           { label: "🎬 Coba ScreenCraft Pro", href: "apps/screencraft-pro/", external: true },
-          { label: "Lihat Semua Proyek", onClick: () => document.getElementById("proyek")?.scrollIntoView({ behavior: "smooth" }) },
+          { label: "✨ Lihat Semua Proyek", onClick: () => document.getElementById("proyek")?.scrollIntoView({ behavior: "smooth" }) },
         ]
       );
     }
@@ -1183,213 +1262,305 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const getAiReply = (rawText) => {
-    const q = rawText.toLowerCase().trim();
-    const has = (words) => words.some((w) => q.includes(w));
+    const { text, tokens } = normalizeQuery(rawText);
 
-    // Sapaan & basa-basi santai
-    if (has(["assalam", "asalam"])) {
-      return {
-        text: "Waalaikumsalam warahmatullahi wabarakatuh! 🙏 Ada yang bisa aku bantu soal proyek atau mau langsung ngobrol sama Andre?",
-        actions: [
-          { label: "Lihat Proyek", onClick: () => handleAiQuestion("Proyek terbaik Andre apa saja?") },
-          { label: "Chat WhatsApp", href: "https://wa.me/6285259186322?text=Assalamualaikum%20Andre%2C%20saya%20melihat%20portofolio%20kamu.", external: true },
-        ],
-      };
+    // Deteksi jika pengunjung memperkenalkan diri ("nama saya Budi" / "aku Rina")
+    const introMatch = rawText.match(/(?:nama\s+(?:saya|aku|ku)|panggil\s+(?:saya|aku)|saya|aku)\s+([A-Za-z]{2,18})/i);
+    if (introMatch && !["mau", "ingin", "lagi", "bisa", "cari", "tanya", "butuh", "suka", "dari", "orang"].includes(introMatch[1].toLowerCase())) {
+      aiMemory.visitorName = introMatch[1];
     }
+    const callName = aiMemory.visitorName ? ` ${aiMemory.visitorName}` : "";
 
-    if (has(["apa kabar", "gimana kabar", "kabarmu", "sehat"])) {
-      return {
-        text: pick([
-          "Alhamdulillah baik banget! Kamu sendiri gimana? Lagi cari referensi proyek atau mau bikin web/APK bareng Andre nih?",
-          "Baik dong, selalu siap nemenin yang mampir ke sini 😄 Kamu gimana kabarnya?",
-        ]),
-      };
-    }
-
-    if (has(["makasih", "terima kasih", "thanks", "thx", "mantap", "keren", "bagus", "gokil", "cakep"])) {
-      return {
-        text: pick([
-          "Sama-sama! Senang banget kalau kamu suka 🙌 Kalau nanti kepikiran ide proyek atau mau ngobrol langsung sama Andre, tinggal klik tombol WA ya.",
-          "Wah makasih apresiasinya! Bikin Andre makin semangat ngoding nih 🔥 Mau coba salah satu Live Demo-nya sekalian?",
-        ]),
-        actions: [
-          { label: "📸 Coba Photobox", href: "apps/photobox-studio/", external: true },
-          { label: "💬 Chat Andre", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20keren%20banget%20portofolionya!", external: true },
-        ],
-      };
-    }
-
-    if (has(["kamen rider", "henshin", "rider", "tokusatsu"])) {
-      return {
-        text: "Wihh ketahuan nih nemu easter egg-nya! 😎 Iya, di bagian 'Mengenal Lebih Dekat' kalau fotonya kamu arahin kursor atau diklik, Andre langsung Henshin jadi Kamen Rider. Udah dicoba belum?",
-        actions: [
-          {
-            label: "Cek Foto Henshin",
-            onClick: () => {
-              document.getElementById("tentang")?.scrollIntoView({ behavior: "smooth" });
-              closeAiPanel();
+    // Basis pengetahuan terstruktur dengan bobot intent
+    const intents = [
+      {
+        id: "salam",
+        keywords: ["assalamualaikum", "assalam", "asalam", "salam"],
+        reply: () => ({
+          text: `Waalaikumsalam warahmatullahi wabarakatuh${callName}! 🙏 Santai aja, ada yang lagi mau ditanyain soal Andre atau proyek-proyeknya?`,
+          actions: [
+            { label: "Lihat Proyek", onClick: () => handleAiQuestion("Proyek terbaik Andre apa saja?") },
+            { label: "Chat WhatsApp", href: "https://wa.me/6285259186322?text=Assalamualaikum%20Andre%2C%20saya%20melihat%20portofolio%20kamu.", external: true },
+          ],
+        }),
+      },
+      {
+        id: "hobi",
+        keywords: ["hobi", "suka", "kegiatan", "waktu luang", "membaca", "baca", "buku", "mancing", "memancing", "budaya", "situs budaya", "wisata", "sejarah", "liburan", "santai"],
+        reply: () => ({
+          text: pick([
+            `Di luar urusan ngoding, Andre paling suka membaca, mancing, sama jalan-jalan berkunjung ke situs budaya${callName}! Lumayan buat recharge otak setelah lama di depan layar 😄`,
+            "Kalau lagi nggak ngoding, Andre hobinya membaca, mancing, sama main ke situs-situs budaya. Kombinasi yang adem banget kan—dari kode balik ke sejarah & alam!",
+          ]),
+          actions: [
+            { label: "Kenalan Lebih Dekat", onClick: () => { document.getElementById("tentang")?.scrollIntoView({ behavior: "smooth" }); closeAiPanel(); } },
+          ],
+        }),
+      },
+      {
+        id: "kamenrider",
+        keywords: ["kamen rider", "kamen", "henshin", "rider", "tokusatsu", "kostum", "berubah"],
+        reply: () => ({
+          text: "Wihh nemu easter egg-nya ya! 😎 Di bagian 'Mengenal Lebih Dekat', coba arahin kursor atau klik fotonya Andre—langsung Henshin berubah jadi Kamen Rider! Terus kartu ID di atas juga bisa kamu tarik & lempar bebas lho.",
+          actions: [
+            { label: "Cek Foto Henshin", onClick: () => { document.getElementById("tentang")?.scrollIntoView({ behavior: "smooth" }); closeAiPanel(); } },
+          ],
+        }),
+      },
+      {
+        id: "lanyard",
+        keywords: ["kartu", "lanyard", "tali", "id card", "gantung", "lempar"],
+        reply: () => ({
+          text: "Kartu ID di bagian atas itu pakai simulasi fisika tali sungguhan! Kamu bisa klik tahan lalu tarik ke atas, ke samping, atau lempar—nanti talinya ikut melengkung & berayun balik sendiri.",
+          actions: [
+            { label: "Coba di Atas ↑", onClick: () => { document.getElementById("hero")?.scrollIntoView({ behavior: "smooth" }); closeAiPanel(); } },
+          ],
+        }),
+      },
+      {
+        id: "kuliah",
+        keywords: ["kuliah", "kampus", "universitas", "unu", "yogyakarta", "jogja", "pendidikan", "sekolah", "semester", "jurusan", "mahasiswa"],
+        reply: () => ({
+          text: "Andre menempuh pendidikan tinggi di Universitas Nahdlatul Ulama (UNU) Yogyakarta. Di sela kesibukan kuliah, dia aktif banget bikin proyek nyata mulai dari web instansi, sistem pesantren, sampai aplikasi Android.",
+          actions: [
+            { label: "Lihat Profil & Kampus", onClick: () => { document.getElementById("tentang")?.scrollIntoView({ behavior: "smooth" }); closeAiPanel(); } },
+          ],
+        }),
+      },
+      {
+        id: "waktu_harga",
+        keywords: ["lama", "berapa lama", "waktu", "durasi", "deadline", "cepat", "harga", "biaya", "tarif", "bayar", "budget", "mahal", "murah", "estimasi"],
+        reply: () => ({
+          text: `Untuk lama pengerjaan sama biayanya fleksibel banget${callName}, bervariasi menyesuaikan tingkat kesulitan dan fitur proyeknya. Biar enak dan jelas, langsung ngobrol santai aja ke WA Andre di 0852-5918-6322—gratis konsultasi dulu kok!`,
+          actions: [
+            { label: "💬 Konsultasi via WA", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20mau%20tanya%20estimasi%20waktu%20%26%20biaya%20proyek.", external: true },
+          ],
+        }),
+      },
+      {
+        id: "jasa_order",
+        keywords: ["jasa", "order", "pesan", "bikin web", "buat web", "bikin aplikasi", "bikin apk", "terima", "layanan", "melayani", "bisa bikin", "bisa buat", "toko online", "skripsi", "company profile"],
+        reply: () => ({
+          text: `InsyaAllah semua jenis proyek web maupun aplikasi mobile (APK) bisa dikerjakan${callName}—mulai dari website profil, sistem informasi, tools custom, sampai aplikasi Android. Buat konfirmasi & detail kebutuhannya langsung hubungi WA 0852-5918-6322 ya!`,
+          actions: [
+            { label: "💬 Konfirmasi via WA", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20mau%20konfirmasi%20untuk%20pembuatan%20proyek.", external: true },
+            { label: "Lihat Portofolio", onClick: () => { document.getElementById("proyek")?.scrollIntoView({ behavior: "smooth" }); closeAiPanel(); } },
+          ],
+        }),
+      },
+      {
+        id: "kolaborasi",
+        keywords: ["kolaborasi", "collab", "kerja sama", "kerjasama", "partner", "tim", "bareng", "hire", "rekrut", "freelance", "magang"],
+        reply: () => ({
+          text: `Boleh banget${callName}! Andre terbuka banget buat kolaborasi proyek bareng, freelance, maupun peluang kerja. Langsung colek aja lewat WhatsApp (0852-5918-6322) atau email ke andrefratama2004@gmail.com biar bisa langsung diskusi.`,
+          actions: [
+            { label: "💬 Ajak Kolaborasi di WA", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20tertarik%20ajak%20kolaborasi%20proyek.", external: true },
+            { label: "📋 Salin Email", onClick: () => document.getElementById("copyEmailBtn")?.click() },
+          ],
+        }),
+      },
+      {
+        id: "screencraft",
+        keywords: ["screencraft", "rekam", "screen", "webcam", "video", "recorder"],
+        reply: () => ({
+          text: "ScreenCraft Pro itu alat rekam layar & webcam bergaya Screen Studio yang Andre bangun pakai TypeScript. Bisa kasih background gradien, geser webcam bubble, coret anotasi pas rekam, sampai mode Portrait HP—langsung di browser tanpa install.",
+          actions: [
+            { label: "Coba Langsung →", href: "apps/screencraft-pro/", external: true },
+            { label: "Lihat Detail", onClick: () => openProjectModal("screencraft") },
+          ],
+        }),
+      },
+      {
+        id: "imagestudio",
+        keywords: ["image studio", "hapus background", "bg remover", "kompres", "edit gambar", "crop"],
+        reply: () => ({
+          text: "Smart Image Studio itu editor gambar 4-in-1 buatan Andre: bisa hapus background (Magic Wand), kompres banyak foto sekaligus, preset crop sosmed, sama filter warna. Semuanya diproses lokal di browser jadi fotomu tetap aman.",
+          actions: [
+            { label: "Buka Image Studio →", href: "apps/image-studio/", external: true },
+            { label: "Lihat Detail", onClick: () => openProjectModal("imagestudio") },
+          ],
+        }),
+      },
+      {
+        id: "photobox",
+        keywords: ["photobox", "strip foto", "kamera", "jepret", "selfie"],
+        reply: () => ({
+          text: "Photobox Studio seru banget buat dicoba! Bisa jepret otomatis pakai timer 3-2-1, ada 12 template bingkai (dari Papan Catur Korea sampai Film 35mm), 5 layout, 6 filter, plus stiker. Semua 100% lokal tanpa upload ke server.",
+          actions: [
+            { label: "Main Photobox →", href: "apps/photobox-studio/", external: true },
+            { label: "Lihat Detail", onClick: () => openProjectModal("photobox") },
+          ],
+        }),
+      },
+      {
+        id: "cvats",
+        keywords: ["cv", "ats", "resume", "lamar", "lamaran", "pdf"],
+        reply: () => ({
+          text: "Lagi nyiapin lamaran kerja? Pakai CVPro ATS buatan Andre aja, gratis! Ada 10 template yang ramah sistem ATS, langsung kelihatan skor ATS-nya, terus tinggal ekspor jadi PDF tajam.",
+          actions: [
+            { label: "Bikin CV Sekarang →", href: "apps/cv-ats/", external: true },
+            { label: "Lihat Detail", onClick: () => openProjectModal("cvats") },
+          ],
+        }),
+      },
+      {
+        id: "ttd",
+        keywords: ["ttd", "tanda tangan", "signature", "paraf"],
+        reply: () => ({
+          text: "TTD Digital enak banget kalau lagi butuh tanda tangan buat Word atau PDF. Bisa tulis pakai mouse/jari (halus kayak pulpen asli) atau ketik kaligrafi, terus otomatis dipotong rapi jadi PNG transparan.",
+          actions: [
+            { label: "Buka TTD Digital →", href: "apps/ttd-digital/", external: true },
+            { label: "Lihat Detail", onClick: () => openProjectModal("ttd") },
+          ],
+        }),
+      },
+      {
+        id: "watermark",
+        keywords: ["watermark", "ktp", "sensor", "dokumen", "privasi"],
+        reply: () => ({
+          text: "Watermark Aman bantu kamu lindungi foto KTP, KK, SIM, atau dokumen penting dengan teks verifikasi + sensor pikselasi langsung di browser. Aman 100% karena fotonya nggak pernah di-upload ke server mana pun.",
+          actions: [
+            { label: "Coba Watermark Aman →", href: "apps/watermark-aman/", external: true },
+            { label: "Lihat Detail", onClick: () => openProjectModal("watermark") },
+          ],
+        }),
+      },
+      {
+        id: "apk",
+        keywords: ["apk", "android", "mobile", "react native", "expo", "pontren", "pesantren", "radar", "radio"],
+        reply: () => ({
+          text: "Andre juga bikin aplikasi Android (APK) pakai React Native, Expo, dan TypeScript yang nyambung ke backend Laravel/Node.js. Contoh nyatanya ada Pesantren Digital (Mobile Santri), Radar Mesin Waktu, sama Mobile JB Radio.",
+          actions: [
+            {
+              label: "Filter Proyek APK",
+              onClick: () => {
+                document.querySelector('.filter-btn[data-filter="apk"]')?.click();
+                document.getElementById("proyek")?.scrollIntoView({ behavior: "smooth" });
+                closeAiPanel();
+              },
             },
-          },
-        ],
-      };
+            { label: "Diskusi APK via WA →", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20mau%20diskusi%20aplikasi%20Android%20APK.", external: true },
+          ],
+        }),
+      },
+      {
+        id: "skill",
+        keywords: ["skill", "keahlian", "tech", "stack", "bahasa", "framework", "laravel", "typescript", "javascript", "node", "php", "mysql", "coding", "ngoding"],
+        reply: () => ({
+          text: "Sehari-hari Andre mainnya di TypeScript, JavaScript, HTML5/CSS3 buat web; React Native & Expo buat aplikasi Android (APK); terus buat backend dan database pakai PHP, Laravel, Node.js, sama MySQL.",
+          actions: [
+            { label: "Lihat Keahlian", onClick: () => { document.getElementById("keahlian")?.scrollIntoView({ behavior: "smooth" }); closeAiPanel(); } },
+          ],
+        }),
+      },
+      {
+        id: "profil",
+        keywords: ["siapa", "andre", "profil", "tentang", "asal", "riau", "kampar", "tinggal", "domisili", "kenalan"],
+        reply: () => ({
+          text: "Andre Fratama itu Web & Mobile Developer asal Kampar, Riau yang sekarang kuliah di Universitas Nahdlatul Ulama (UNU) Yogyakarta. Di luar ngoding, dia hobi membaca, mancing, dan berkunjung ke situs budaya.",
+          actions: [
+            { label: "Kenalan Lebih Dekat", onClick: () => { document.getElementById("tentang")?.scrollIntoView({ behavior: "smooth" }); closeAiPanel(); } },
+          ],
+        }),
+      },
+      {
+        id: "proyek",
+        keywords: ["proyek", "karya", "terbaik", "unggulan", "demo", "portfolio", "portofolio", "hasil"],
+        reply: () => ({
+          text: "Total udah ada 12 proyek di sini—dan 6 di antaranya udah Live Web App yang bisa langsung kamu coba sekarang di browser (ScreenCraft Pro, Smart Image Studio, Photobox Studio, CVPro ATS, TTD Digital, sama Watermark Aman). Mau coba yang mana dulu?",
+          actions: [
+            { label: "🎬 ScreenCraft Pro", href: "apps/screencraft-pro/", external: true },
+            { label: "📸 Photobox Studio", href: "apps/photobox-studio/", external: true },
+            { label: "Lihat Semua →", onClick: () => { document.getElementById("proyek")?.scrollIntoView({ behavior: "smooth" }); closeAiPanel(); } },
+          ],
+        }),
+      },
+      {
+        id: "kontak",
+        keywords: ["kontak", "hubungi", "wa", "whatsapp", "email", "github", "nomor", "telepon", "dm", "chat"],
+        reply: () => ({
+          text: `Buat hubungin Andre paling cepat lewat WhatsApp di 0852-5918-6322${callName}. Bisa juga lewat email andrefratama2004@gmail.com atau mampir ke GitHub-nya di andrefratama2004-arch.`,
+          actions: [
+            { label: "💬 Chat WhatsApp", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20melihat%20portofolio%20kamu.", external: true },
+            { label: "📋 Salin Email", onClick: () => document.getElementById("copyEmailBtn")?.click() },
+          ],
+        }),
+      },
+      {
+        id: "kabar",
+        keywords: ["apa kabar", "kabar", "sehat", "ngapain", "lagi apa", "kamu siapa", "bot", "ai"],
+        reply: () => ({
+          text: pick([
+            `Alhamdulillah baik${callName}! Aku asisten santainya Andre di web ini. Kamu lagi cari referensi proyek atau mau bikin website/APK bareng Andre nih?`,
+            "Lagi santai sambil jagain portofolio Andre nih 😄 Ada yang bisa aku bantu jelasin soal Andre atau proyek-proyeknya?",
+          ]),
+        }),
+      },
+      {
+        id: "apresiasi",
+        keywords: ["makasih", "terima kasih", "thanks", "mantap", "keren", "bagus", "gokil", "cakep", "suka", "hebat", "oke", "siap"],
+        reply: () => ({
+          text: pick([
+            `Sama-sama${callName}! Senang banget kalau kamu suka 🙌 Kapan pun mau diskusi proyek atau kolaborasi, langsung colek Andre di WA ya.`,
+            "Wah makasih banyak! Bikin Andre makin semangat bikin karya baru nih 🔥",
+          ]),
+          actions: [
+            { label: "💬 Chat Andre", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20keren%20banget%20portofolionya!", external: true },
+          ],
+        }),
+      },
+      {
+        id: "halo",
+        keywords: ["halo", "hai", "hello", "hi", "pagi", "siang", "sore", "malam", "tes", "oy", "woy", "bro", "bang", "mas"],
+        reply: () => ({
+          text: pick([
+            `Halo juga${callName}! 🙌 Lagi pengen lihat proyek apa nih, atau mau langsung ngobrol soal bikin web/APK?`,
+            `Hai${callName}! Santai aja, mau tanya soal Andre, hobinya, proyeknya, atau mau kolaborasi?`,
+          ]),
+          actions: [
+            { label: "Proyek Unggulan", onClick: () => handleAiQuestion("Proyek terbaik Andre apa saja?") },
+            { label: "Chat WhatsApp", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20melihat%20portofolio%20kamu.", external: true },
+          ],
+        }),
+      },
+    ];
+
+    // Hitung skor kecocokan terbaik (mendukung frasa & toleransi typo)
+    let bestIntent = null;
+    let bestScore = 0;
+
+    intents.forEach((intent) => {
+      let score = 0;
+      intent.keywords.forEach((kw) => {
+        if (kw.includes(" ")) {
+          if (text.includes(kw)) score += 3.5;
+        } else if (tokens.includes(kw)) {
+          score += 2.2;
+        } else if (tokens.some((tok) => isFuzzyMatch(tok, kw))) {
+          score += 1.4;
+        }
+      });
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestIntent = intent;
+      }
+    });
+
+    if (bestIntent && bestScore > 0) {
+      aiMemory.lastTopic = bestIntent.id;
+      return bestIntent.reply();
     }
 
-    if (has(["halo", "hai", "hello", "hi", "pagi", "siang", "sore", "malam", "tes", "p", "oy", "woy"])) {
-      return {
-        text: pick([
-          "Halo juga! 🙌 Lagi pengen lihat proyek apa nih? Atau mau langsung kenalan sama Andre?",
-          "Hai! Ada yang lagi dicari di sini? Bisa tanya soal proyek Web/APK, keahlian Andre, atau langsung chat WA juga bisa.",
-        ]),
-        actions: [
-          { label: "Proyek Unggulan", onClick: () => handleAiQuestion("Proyek terbaik Andre apa saja?") },
-          { label: "Chat WhatsApp", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20melihat%20portofolio%20kamu.", external: true },
-        ],
-      };
-    }
-
-    // Proyek spesifik
-    if (has(["screencraft", "rekam", "screen", "webcam", "video"])) {
-      return {
-        text: "Oh, ScreenCraft Pro! Itu alat rekam layar & webcam ala Screen Studio yang dibikin pakai TypeScript. Bisa tambah latar gradien, geser-geser webcam bubble, coret anotasi pas lagi rekam, sampai mode Portrait HP — semuanya langsung di browser tanpa install.",
-        actions: [
-          { label: "Coba Langsung →", href: "apps/screencraft-pro/", external: true },
-          { label: "Lihat Detail", onClick: () => openProjectModal("screencraft") },
-        ],
-      };
-    }
-
-    if (has(["image studio", "hapus background", "bg remover", "kompres", "edit gambar"])) {
-      return {
-        text: "Kalau butuh edit gambar cepat, coba Smart Image Studio deh. Ada hapus background (Magic Wand), kompres banyak foto sekaligus, preset crop sosmed, sama filter warna. Tenang, 100% lokal di browser jadi fotomu nggak dikirim ke mana-mana.",
-        actions: [
-          { label: "Buka Image Studio →", href: "apps/image-studio/", external: true },
-          { label: "Lihat Detail", onClick: () => openProjectModal("imagestudio") },
-        ],
-      };
-    }
-
-    if (has(["photobox", "strip foto", "kamera", "foto"])) {
-      return {
-        text: "Photobox Studio seru banget buat dicoba! Bisa jepret 4 pose otomatis pakai timer 3-2-1, ada 12 template bingkai (dari Papan Catur Korea sampai Film 35mm), 5 layout, 6 filter, plus stiker. Semua jalan lokal di perangkatmu.",
-        actions: [
-          { label: "Main Photobox →", href: "apps/photobox-studio/", external: true },
-          { label: "Lihat Detail", onClick: () => openProjectModal("photobox") },
-        ],
-      };
-    }
-
-    if (has(["cv", "ats", "resume", "lamar"])) {
-      return {
-        text: "Lagi nyiapin lamaran kerja? Pakai CVPro ATS aja, gratis kok! Ada 10 template yang ramah sistem ATS, langsung kelihatan skor ATS-nya, terus tinggal simpan jadi PDF rapi.",
-        actions: [
-          { label: "Bikin CV Sekarang →", href: "apps/cv-ats/", external: true },
-          { label: "Lihat Detail", onClick: () => openProjectModal("cvats") },
-        ],
-      };
-    }
-
-    if (has(["ttd", "tanda tangan", "signature"])) {
-      return {
-        text: "TTD Digital itu enak banget kalau lagi butuh tanda tangan buat Word/PDF. Bisa tulis langsung pakai mouse/jari (goresannya halus kayak pulpen asli) atau ketik nama kaligrafi, terus otomatis dipotong rapi jadi PNG transparan.",
-        actions: [
-          { label: "Buka TTD Digital →", href: "apps/ttd-digital/", external: true },
-          { label: "Lihat Detail", onClick: () => openProjectModal("ttd") },
-        ],
-      };
-    }
-
-    if (has(["watermark", "ktp", "sensor", "dokumen"])) {
-      return {
-        text: "Watermark Aman bikin kamu lebih tenang kalau diminta kirim foto KTP atau dokumen penting. Tinggal kasih teks verifikasi + sensor area sensitif (kayak NIK), terus download. Dijamin aman karena nggak di-upload ke server sama sekali.",
-        actions: [
-          { label: "Coba Watermark Aman →", href: "apps/watermark-aman/", external: true },
-          { label: "Lihat Detail", onClick: () => openProjectModal("watermark") },
-        ],
-      };
-    }
-
-    if (has(["apk", "android", "mobile", "react native", "expo", "hp"])) {
-      return {
-        text: "Bisa banget! Andre biasa bikin aplikasi Android (APK) pakai React Native, Expo, dan TypeScript yang nyambung ke backend Laravel/Node.js. Contoh yang udah pernah dibuat ada Pesantren Digital (Mobile Santri), Radar Mesin Waktu, sama Mobile JB Radio.",
-        actions: [
-          {
-            label: "Lihat Proyek APK",
-            onClick: () => {
-              document.querySelector('.filter-btn[data-filter="apk"]')?.click();
-              document.getElementById("proyek")?.scrollIntoView({ behavior: "smooth" });
-              closeAiPanel();
-            },
-          },
-          { label: "Diskusi APK via WA →", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20mau%20diskusi%20soal%20bikin%20aplikasi%20Android%20APK.", external: true },
-        ],
-      };
-    }
-
-    if (has(["skill", "keahlian", "tech", "stack", "bahasa", "framework", "laravel", "typescript", "node", "php"])) {
-      return {
-        text: "Sehari-hari Andre mainnya di TypeScript, JavaScript, HTML/CSS buat tampilan web; React Native & Expo buat bikin Android APK; terus di sisi backend biasanya pakai PHP, Laravel, Node.js, sama MySQL.",
-        actions: [
-          {
-            label: "Cek Bagian Keahlian",
-            onClick: () => {
-              document.getElementById("keahlian")?.scrollIntoView({ behavior: "smooth" });
-              closeAiPanel();
-            },
-          },
-        ],
-      };
-    }
-
-    if (has(["siapa", "andre", "profil", "tentang", "kuliah", "kampus", "unu", "asal", "riau", "kampar", "umur", "tinggal"])) {
-      return {
-        text: "Andre Fratama itu developer web & mobile asal Kampar, Riau yang sekarang lagi kuliah di Universitas Nahdlatul Ulama (UNU) Yogyakarta. Orangnya suka banget bikin aplikasi yang langsung kepakai di kehidupan sehari-hari.",
-        actions: [
-          {
-            label: "Kenalan Lebih Dekat",
-            onClick: () => {
-              document.getElementById("tentang")?.scrollIntoView({ behavior: "smooth" });
-              closeAiPanel();
-            },
-          },
-        ],
-      };
-    }
-
-    if (has(["proyek", "project", "karya", "terbaik", "unggulan", "demo", "portfolio", "portofolio", "bikin apa"])) {
-      return {
-        text: "Udah lumayan banyak nih — ada 12 proyek, dan 6 di antaranya bisa langsung kamu coba sekarang juga di browser (ScreenCraft Pro, Smart Image Studio, Photobox Studio, CVPro ATS, TTD Digital, sama Watermark Aman). Mau mulai coba yang mana?",
-        actions: [
-          { label: "🎬 ScreenCraft Pro", href: "apps/screencraft-pro/", external: true },
-          { label: "📸 Photobox Studio", href: "apps/photobox-studio/", external: true },
-          {
-            label: "Lihat Semua →",
-            onClick: () => {
-              document.getElementById("proyek")?.scrollIntoView({ behavior: "smooth" });
-              closeAiPanel();
-            },
-          },
-        ],
-      };
-    }
-
-    if (has(["kontak", "hubungi", "wa", "whatsapp", "email", "github", "jasa", "harga", "biaya", "tarif", "order", "hire", "kolaborasi", "kerja", "bikin web"])) {
-      return {
-        text: "Kalau soal biaya, bikin website/APK, atau ajak kolaborasi, enaknya langsung ngobrol santai sama Andre lewat WhatsApp (0852-5918-6322) biar bisa disesuaikan sama kebutuhanmu. Emailnya juga aktif di andrefratama2004@gmail.com.",
-        actions: [
-          { label: "💬 Chat WhatsApp", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20tertarik%20diskusi%20proyek%20dengan%20kamu.", external: true },
-          { label: "📋 Salin Email", onClick: () => document.getElementById("copyEmailBtn")?.click() },
-        ],
-      };
-    }
-
+    // Fallback ramah & natural (tidak kaku)
     return {
       text: pick([
-        "Hmm, buat yang itu aku belum punya infonya nih 😅 Soalnya aku cuma hafal seputar Andre, proyek-proyeknya, sama cara hubungin dia. Kalau mau tanya hal spesifik, langsung chat Andre di WhatsApp aja ya!",
-        "Waduh, yang itu di luar hafalanku hehe. Coba tanya soal proyek Andre (kayak Photobox, CV ATS, ScreenCraft), skill-nya, atau klik tombol WA kalau mau ngobrol langsung sama orangnya!",
+        `Hmm buat yang itu aku belum tau jawabannya nih${callName} 😅 Biar nggak salah info, langsung tanya ke Andre aja lewat WA (0852-5918-6322) ya—atau kamu bisa tanya aku soal proyek, skill, kampus, hobi, sampai jasa bikin web/APK!`,
+        "Waduh yang itu di luar hafalanku hehe. Coba tanya soal proyek Andre (ScreenCraft, Photobox, CV ATS), hobinya, atau klik tombol WA kalau mau ngobrol langsung sama orangnya!",
       ]),
       actions: [
         { label: "🔎 Cari Cepat (Ctrl+K)", onClick: () => { closeAiPanel(); openCmd(); } },
-        { label: "💬 Chat Andre di WA", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20mau%20tanya%20langsung%20nih.", external: true },
+        { label: "💬 Tanya Andre di WA", href: "https://wa.me/6285259186322?text=Halo%20Andre%2C%20saya%20mau%20tanya%20langsung%20nih.", external: true },
       ],
     };
   };
@@ -1406,7 +1577,7 @@ document.addEventListener("DOMContentLoaded", () => {
     scrollAiToBottom();
 
     const reply = getAiReply(clean);
-    const naturalDelay = Math.min(950, Math.max(480, reply.text.length * 4));
+    const naturalDelay = Math.min(950, Math.max(460, reply.text.length * 3.8));
 
     window.setTimeout(() => {
       typing.remove();
