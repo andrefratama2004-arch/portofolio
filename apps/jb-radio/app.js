@@ -1,12 +1,11 @@
 /* =====================================================
-   JB RADIO — LIVE WEB APP (Jogja Belajar Radio DIY)
+   JB RADIO — LIVE WEB STUDIO (Jogja Belajar Radio DIY)
    ===================================================== */
 
 const STREAM_URL = "https://live.jbradio.jogjabelajar.org/stream";
-const CHAT_STORAGE_KEY = "jbradio_portfolio_chat_v1";
-const REVIEW_STORAGE_KEY = "jbradio_portfolio_reviews_v1";
+const CHAT_STORAGE_KEY = "jbradio_portfolio_chat_v2";
+const REVIEW_STORAGE_KEY = "jbradio_portfolio_reviews_v2";
 
-// Daftar resmi 17 Program Siaran JB Radio (Balai Tekkomdik DIY)
 const PROGRAMS = [
   { id: 1, nama: "GUDEG JOGJA (GOOD MORNING MARI MANDEG MAMPIR JBR AJA)", waktu: "06.00-08.00", musik: "Indo / Manca 2020-2026", jadwal: "SETIAP HARI" },
   { id: 2, nama: "LANOSTA ZONE (LAGU NOSTALGIA)", waktu: "08.00-09.00", musik: "Indo / Manca Nostalgia Lama", jadwal: "SETIAP HARI" },
@@ -53,7 +52,6 @@ function isScheduledForDay(jadwalHari, now = new Date()) {
       return start <= end ? today >= start && today <= end : today >= start || today <= end;
     }
   }
-
   return DAY_MAP[norm] === today;
 }
 
@@ -88,6 +86,15 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+function getInitials(name) {
+  return String(name || "?")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || "")
+    .join("");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   // === AUDIO STREAMING ===
   const audio = new Audio();
@@ -100,6 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const playToggleBtn = document.getElementById("playToggleBtn");
   const vinylDisc = document.getElementById("vinylDisc");
   const ambientGlow = document.getElementById("ambientGlow");
+  const equalizer = document.getElementById("equalizer");
   const iconPlay = document.getElementById("iconPlay");
   const iconPause = document.getElementById("iconPause");
   const iconLoading = document.getElementById("iconLoading");
@@ -107,19 +115,24 @@ document.addEventListener("DOMContentLoaded", () => {
   const volumeSlider = document.getElementById("volumeSlider");
   const volumeLabel = document.getElementById("volumeLabel");
 
+  // Pastikan nilai awal slider sinkron
+  volumeSlider.value = "90";
+  volumeLabel.textContent = "90%";
+
   function syncPlayerUI() {
     iconPlay.hidden = isPlaying || isBuffering;
     iconPause.hidden = !isPlaying || isBuffering;
     iconLoading.hidden = !isBuffering;
     vinylDisc.classList.toggle("spinning", isPlaying);
     ambientGlow.classList.toggle("playing", isPlaying);
+    equalizer.classList.toggle("active", isPlaying);
 
     if (isBuffering) {
       streamStatus.textContent = "Menghubungkan transmisi audio...";
     } else if (isPlaying) {
-      streamStatus.textContent = "♫ Mengudara langsung dengan kualitas jernih";
+      streamStatus.textContent = "♫ Mengudara langsung dengan kualitas HD jernih";
     } else {
-      streamStatus.textContent = "Ketuk piringan di atas untuk memutar siaran langsung";
+      streamStatus.textContent = "Ketuk piringan di atas untuk mendengarkan siaran langsung";
     }
   }
 
@@ -152,34 +165,39 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   volumeSlider.addEventListener("input", (e) => {
-    const val = parseFloat(e.target.value);
-    audio.volume = val;
-    volumeLabel.textContent = `${Math.round(val * 100)}%`;
+    const pct = parseInt(e.target.value, 10);
+    audio.volume = Math.max(0, Math.min(1, pct / 100));
+    volumeLabel.textContent = `${pct}%`;
   });
 
-  // === ACTIVE BROADCAST & JADWAL ===
+  // === CLOCK & ACTIVE BROADCAST ===
   let jadwalFilter = "today";
 
-  function updateActiveBroadcast() {
+  function updateClockAndBroadcast() {
     const now = new Date();
-    const activeProg = PROGRAMS.find((p) => isCurrentlyOnAir(p.waktu, p.jadwal, now));
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
 
+    const clockText = document.getElementById("liveClockText");
+    if (clockText) clockText.textContent = `${hh}:${mm} WIB`;
+
+    const activeProg = PROGRAMS.find((p) => isCurrentlyOnAir(p.waktu, p.jadwal, now));
     const titleEl = document.getElementById("activeShowTitle");
     const metaEl = document.getElementById("activeShowMeta");
+    const genreEl = document.getElementById("activeShowGenre");
     const todayInfoEl = document.getElementById("todayInfoText");
 
     if (activeProg) {
       titleEl.textContent = activeProg.nama;
-      metaEl.textContent = `🎙️ Penyiar: JB RADIO · 🕒 ${activeProg.waktu} WIB`;
+      metaEl.textContent = `Penyiar: JB RADIO · ${activeProg.waktu} WIB`;
+      genreEl.textContent = `🎵 ${activeProg.musik}`;
     } else {
       titleEl.textContent = "JB RADIO - SUARA EDUKASI";
-      metaEl.textContent = "🎙️ Penyiar: JB RADIO · Balai Tekkomdik DIY";
+      metaEl.textContent = "Penyiar: JB RADIO · Balai Tekkomdik DIY";
+      genreEl.textContent = "Suara Edukasi & Hiburan DIY";
     }
 
-    const hh = String(now.getHours()).padStart(2, "0");
-    const mm = String(now.getMinutes()).padStart(2, "0");
     todayInfoEl.textContent = `Hari ini: ${DAY_NAMES[now.getDay()]}, pukul ${hh}:${mm} WIB`;
-
     renderSchedule(now);
   }
 
@@ -195,15 +213,16 @@ document.addEventListener("DOMContentLoaded", () => {
         const live = isCurrentlyOnAir(p.waktu, p.jadwal, now);
         return `
           <article class="prog-card ${live ? "active-now" : ""}">
-            <div class="prog-top">
-              <div class="prog-name">${escapeHtml(p.nama)}</div>
-              <div class="prog-badges">
-                ${live ? '<span class="onair-pill">SEDANG SIARAN</span>' : ""}
-                <span class="time-pill">🕒 ${escapeHtml(p.waktu)}</span>
+            <div>
+              ${live ? '<div class="onair-pill">● SEDANG SIARAN</div>' : ""}
+              <div class="prog-top">
+                <div class="prog-name">${escapeHtml(p.nama)}</div>
+                <span class="time-pill">${escapeHtml(p.waktu)}</span>
               </div>
             </div>
-            <div class="prog-meta">
-              🎵 ${escapeHtml(p.musik)} · 🗓️ ${escapeHtml(p.jadwal)}
+            <div class="prog-footer">
+              <span>${escapeHtml(p.musik)}</span>
+              <span class="day-tag">${escapeHtml(p.jadwal)}</span>
             </div>
           </article>
         `;
@@ -220,22 +239,19 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // === TAB NAVIGATION ===
-  function switchTab(tabName) {
-    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-    document.getElementById(`tab-${tabName}`)?.classList.add("active");
-    document.querySelectorAll(".nav-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.tab === tabName);
+  // === STUDIO TABS ===
+  document.querySelectorAll(".studio-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.panel;
+      document.querySelectorAll(".studio-tab").forEach((b) => {
+        const active = b.dataset.panel === target;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      document.querySelectorAll(".studio-panel").forEach((p) => {
+        p.classList.toggle("active", p.id === `panel-${target}`);
+      });
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  document.querySelectorAll(".nav-btn").forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-  });
-
-  document.querySelectorAll("[data-goto]").forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.goto));
   });
 
   // === LIVE CHAT / REQUEST LAGU ===
@@ -254,31 +270,37 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   ];
 
-  function loadChats() {
+  function loadStorage(key, fallback) {
     try {
-      const saved = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || "null");
-      return Array.isArray(saved) && saved.length > 0 ? saved : defaultChats;
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      return Array.isArray(saved) && saved.length > 0 ? saved : fallback;
     } catch {
-      return defaultChats;
+      return fallback;
     }
   }
 
-  let chats = loadChats();
+  let chats = loadStorage(CHAT_STORAGE_KEY, defaultChats);
 
   function renderChats() {
     const listEl = document.getElementById("chatList");
-    const countEl = document.getElementById("chatCount");
-    countEl.textContent = `${chats.length} pesan`;
+    const badgeEl = document.getElementById("chatCountBadge");
+    if (badgeEl) badgeEl.textContent = String(chats.length);
 
     listEl.innerHTML = chats
       .map(
         (c) => `
-        <div class="chat-item">
-          <div class="chat-item-top">
-            <strong>💬 ${escapeHtml(c.nama)} <span>(${escapeHtml(c.wilayah)})</span></strong>
-            <span>${escapeHtml(c.waktu)}</span>
+        <div class="feed-card">
+          <div class="feed-top">
+            <div class="feed-author">
+              <div class="avatar-circle">${escapeHtml(getInitials(c.nama))}</div>
+              <div>
+                <strong>${escapeHtml(c.nama)}</strong>
+                <small>(${escapeHtml(c.wilayah)})</small>
+              </div>
+            </div>
+            <span class="feed-time">${escapeHtml(c.waktu)} WIB</span>
           </div>
-          <p>${escapeHtml(c.pesan)}</p>
+          <p class="feed-body">${escapeHtml(c.pesan)}</p>
         </div>
       `
       )
@@ -304,10 +326,61 @@ document.addEventListener("DOMContentLoaded", () => {
     showToast("Pesan & request berhasil dikirim ke studio!");
   });
 
-  // === MODAL ULASAN & RATING ===
+  // === ULASAN & RATING ===
+  const defaultReviews = [
+    {
+      nama: "Siska Rahmawati",
+      rating: 5,
+      komentar: "Kualitas audio streaming-nya jernih banget, pilihan lagunya juga cocok buat nemenin belajar!",
+      waktu: "Hari ini",
+    },
+    {
+      nama: "Dimas Pratama",
+      rating: 5,
+      komentar: "Keren banget aplikasinya! Jadwal siarannya rapi dan langsung kelihatan acara apa yang lagi tayang.",
+      waktu: "Kemarin",
+    },
+  ];
+
+  let reviews = loadStorage(REVIEW_STORAGE_KEY, defaultReviews);
+
+  function renderReviews() {
+    const listEl = document.getElementById("reviewList");
+    const avgEl = document.getElementById("avgRatingText");
+    const totalEl = document.getElementById("totalReviewText");
+
+    const avg =
+      reviews.length > 0
+        ? (reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / reviews.length).toFixed(1)
+        : "5.0";
+
+    if (avgEl) avgEl.textContent = avg;
+    if (totalEl) totalEl.textContent = `${reviews.length} ulasan pendengar`;
+
+    listEl.innerHTML = reviews
+      .map((r) => {
+        const stars = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
+        return `
+          <div class="feed-card">
+            <div class="feed-top">
+              <div class="feed-author">
+                <div class="avatar-circle">${escapeHtml(getInitials(r.nama))}</div>
+                <div>
+                  <strong>${escapeHtml(r.nama)}</strong>
+                  <small>· ${escapeHtml(r.waktu || "Baru saja")}</small>
+                </div>
+              </div>
+              <span class="feed-stars">${stars}</span>
+            </div>
+            <p class="feed-body">"${escapeHtml(r.komentar)}"</p>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  // MODAL ULASAN
   const reviewModal = document.getElementById("reviewModal");
-  const openReviewBtn = document.getElementById("openReviewBtn");
-  const closeReviewBtn = document.getElementById("closeReviewBtn");
   const ratingLabel = document.getElementById("ratingLabel");
   let selectedRating = 5;
 
@@ -326,16 +399,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  openReviewBtn.addEventListener("click", () => {
+  function openReviewModal() {
     reviewModal.hidden = false;
-  });
+  }
 
-  closeReviewBtn.addEventListener("click", () => {
+  function closeReviewModal() {
     reviewModal.hidden = true;
-  });
+  }
 
+  document.getElementById("openReviewBtn")?.addEventListener("click", openReviewModal);
+  document.getElementById("openReviewBtn2")?.addEventListener("click", openReviewModal);
+  document.getElementById("closeReviewBtn")?.addEventListener("click", closeReviewModal);
+  document.getElementById("closeReviewX")?.addEventListener("click", closeReviewModal);
   reviewModal.addEventListener("click", (e) => {
-    if (e.target === reviewModal) reviewModal.hidden = true;
+    if (e.target === reviewModal) closeReviewModal();
   });
 
   document.getElementById("reviewForm").addEventListener("submit", (e) => {
@@ -344,22 +421,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const komentar = document.getElementById("reviewKomentar").value.trim();
     if (!nama || !komentar) return;
 
+    reviews.unshift({ nama, rating: selectedRating, komentar, waktu: "Baru saja" });
     try {
-      const prev = JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY) || "[]");
-      prev.unshift({ nama, rating: selectedRating, komentar, createdAt: new Date().toISOString() });
-      localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(prev.slice(0, 30)));
+      localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviews.slice(0, 30)));
     } catch {}
 
     document.getElementById("reviewNama").value = "";
     document.getElementById("reviewKomentar").value = "";
     selectedRating = 5;
     renderStars();
-    reviewModal.hidden = true;
+    renderReviews();
+    closeReviewModal();
     showToast("Terima kasih atas ulasan & rating Anda!");
   });
 
   // INIT
-  updateActiveBroadcast();
+  syncPlayerUI();
+  updateClockAndBroadcast();
   renderChats();
-  setInterval(updateActiveBroadcast, 60000);
+  renderReviews();
+  setInterval(updateClockAndBroadcast, 30000);
 });
