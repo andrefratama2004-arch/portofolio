@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JB Radio — Jogja Belajar Radio Live Streaming</title>
+  <meta
+    name="description"
+    content="Streaming Live Jogja Belajar Radio (Balai Tekkomdik DIY) — Jadwal siaran real-time, sapa & request lagu, serta ulasan pendengar."
+  />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="brand-dot"></span>
+        </div>
+        <div>
+          <div class="brand-name">jb<span>radio</span></div>
+          <div class="brand-sub">Jogja Belajar Radio · DIY</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a href="../../" class="pill-btn" title="Kembali ke Portofolio Andre Fratama">
+          &larr; Portofolio
+        </a>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- TAB 1: BERANDA PLAYER -->
+      <section class="tab-panel active" id="tab-home">
+        <div class="hero-card">
+          <div class="ambient-glow" id="ambientGlow" aria-hidden="true"></div>
+
+          <div class="live-badge">
+            <span class="live-dot"></span>
+            <span id="liveBadgeLabel">ON AIR LIVE</span>
+          </div>
+
+          <button
+            type="button"
+            class="vinyl-btn"
+            id="playToggleBtn"
+            aria-label="Putar atau jeda siaran live JB Radio"
+          >
+            <div class="vinyl-disc" id="vinylDisc">
+              <div class="vinyl-groove g1"></div>
+              <div class="vinyl-groove g2"></div>
+              <div class="vinyl-center-label"></div>
+            </div>
+            <div class="vinyl-core" id="vinylCore">
+              <svg id="iconPlay" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                <path d="M8 5.14v14l11-7-11-7z"/>
+              </svg>
+              <svg id="iconPause" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" hidden>
+                <path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/>
+              </svg>
+              <span class="spinner" id="iconLoading" hidden></span>
+            </div>
+          </button>
+
+          <div class="broadcast-meta">
+            <h1 class="show-title" id="activeShowTitle">JB RADIO - SUARA EDUKASI</h1>
+            <p class="show-host" id="activeShowMeta">Penyiar: JB RADIO · Balai Tekkomdik DIY</p>
+            <p class="stream-status" id="streamStatus">
+              Ketuk piringan di atas untuk memutar siaran langsung
+            </p>
+          </div>
+
+          <div class="volume-row">
+            <span class="vol-icon" aria-hidden="true">🔊</span>
+            <input
+              type="range"
+              id="volumeSlider"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.9"
+              aria-label="Volume audio"
+            />
+            <span class="vol-val" id="volumeLabel">90%</span>
+          </div>
+        </div>
+
+        <div class="section-heading">JELAJAHI &amp; INTERAKSI</div>
+
+        <div class="menu-list">
+          <button type="button" class="menu-card" data-goto="chat">
+            <div class="menu-icon green">💬</div>
+            <div class="menu-text">
+              <strong>Sapa &amp; Request Lagu</strong>
+              <span>Kirim salam atau lagu favorit ke studio</span>
+            </div>
+            <span class="chevron">&rsaquo;</span>
+          </button>
+
+          <button type="button" class="menu-card" data-goto="jadwal">
+            <div class="menu-icon amber">📅</div>
+            <div class="menu-text">
+              <strong>Jadwal Program Siaran</strong>
+              <span>17 program edukasi &amp; hiburan pekan ini</span>
+            </div>
+            <span class="chevron">&rsaquo;</span>
+          </button>
+
+          <button type="button" class="menu-card" id="openReviewBtn">
+            <div class="menu-icon gold">⭐</div>
+            <div class="menu-text">
+              <strong>Beri Ulasan &amp; Rating</strong>
+              <span>Nilai pengalaman mendengarkan JB Radio</span>
+            </div>
+            <span class="chevron">&rsaquo;</span>
+          </button>
+        </div>
+
+        <div class="info-banner">
+          <div>
+            <strong>Arsitektur Full-Stack Proyek Ini</strong>
+            <p>
+              Versi lengkap proyek mencakup Backend Node.js + Express + MySQL, Portal Penyiar Magang,
+              Panel Admin Approval, Digital Signage TV On-Air, dan Aplikasi Mobile Expo (Android &amp; Web).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: JADWAL SIARAN -->
+      <section class="tab-panel" id="tab-jadwal">
+        <div class="panel-header">
+          <div>
+            <h2>Jadwal Program Siaran</h2>
+            <p id="todayInfoText">Memuat jadwal hari ini...</p>
+          </div>
+          <div class="filter-pills">
+            <button type="button" class="chip active" data-jfilter="today">Hari Ini</button>
+            <button type="button" class="chip" data-jfilter="all">Semua (17)</button>
+          </div>
+        </div>
+
+        <div class="schedule-list" id="scheduleList"></div>
+      </section>
+
+      <!-- TAB 3: LIVE CHAT & REQUEST -->
+      <section class="tab-panel" id="tab-chat">
+        <div class="panel-header">
+          <div>
+            <h2>Sapa &amp; Request Lagu</h2>
+            <p>Kirim salam atau request lagu untuk didengar penyiar on-air.</p>
+          </div>
+        </div>
+
+        <form class="card-form" id="chatForm">
+          <div class="form-row">
+            <input type="text" id="chatNama" placeholder="Nama panggilan" required maxlength="40" />
+            <input type="text" id="chatWilayah" placeholder="Asal kota / wilayah" required maxlength="40" />
+          </div>
+          <textarea
+            id="chatPesan"
+            rows="3"
+            placeholder="Tulis salam atau request lagu di sini..."
+            required
+            maxlength="240"
+          ></textarea>
+          <button type="submit" class="primary-btn">Kirim Pesan ke Studio</button>
+        </form>
+
+        <div class="chat-feed-card">
+          <div class="chat-feed-header">
+            <span>📻 Live Chat Pendengar</span>
+            <span class="badge-count" id="chatCount">0 pesan</span>
+          </div>
+          <div class="chat-list" id="chatList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Navigasi aplikasi">
+      <button type="button" class="nav-btn active" data-tab="home">
+        <span class="nav-ico">📻</span>
+        <span>Live</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="jadwal">
+        <span class="nav-ico">📅</span>
+        <span>Jadwal</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="chat">
+        <span class="nav-ico">💬</span>
+        <span>Request</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL ULASAN & RATING -->
+  <div class="modal-backdrop" id="reviewModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+      <div class="modal-drag"></div>
+      <h3 id="reviewModalTitle">Beri Penilaian Siaran</h3>
+      <p class="modal-sub">Bagaimana kesan Anda mendengarkan JB Radio hari ini?</p>
+
+      <div class="stars-row" id="starsRow" role="radiogroup" aria-label="Rating bintang">
+        <button type="button" class="star-btn active" data-star="1">★</button>
+        <button type="button" class="star-btn active" data-star="2">★</button>
+        <button type="button" class="star-btn active" data-star="3">★</button>
+        <button type="button" class="star-btn active" data-star="4">★</button>
+        <button type="button" class="star-btn active" data-star="5">★</button>
+      </div>
+      <div class="rating-label" id="ratingLabel">5 dari 5 Bintang</div>
+
+      <form id="reviewForm" class="modal-form">
+        <label for="reviewNama">Nama Pendengar</label>
+        <input type="text" id="reviewNama" placeholder="Contoh: Siska Pendengar Setia" required maxlength="50" />
+
+        <label for="reviewKomentar">Kesan &amp; Ulasan</label>
+        <textarea
+          id="reviewKomentar"
+          rows="3"
+          placeholder="Tulis ulasan, kualitas suara, atau sapaan..."
+          required
+          maxlength="240"
+        ></textarea>
+
+        <button type="submit" class="primary-btn">Kirim Ulasan</button>
+        <button type="button" class="ghost-btn" id="closeReviewBtn">Batal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

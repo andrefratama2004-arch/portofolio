@@ -725,15 +725,18 @@ document.addEventListener("DOMContentLoaded", () => {
       tech: ["Expo", "TypeScript", "Node.js", "PHP API"],
     },
     radio: {
-      badge: "Web & APK",
+      badge: "Live Web & APK",
       title: "Tekkomdik Radio & Mobile JB Radio",
-      desc: "Platform siaran radio digital multi-platform yang memungkinkan pendengar mengakses siaran melalui website maupun aplikasi mobile secara praktis.",
+      desc: "Platform siaran radio digital multi-platform untuk Jogja Belajar Radio (Balai Tekkomdik DIY) yang menggabungkan streaming audio langsung, manajemen jadwal penyiar magang, panel approval admin, serta monitor TV On-Air.",
       features: [
-        "Pemutar siaran radio digital di web dan aplikasi mobile",
-        "Backend server Node.js & manajemen konten Laravel",
-        "Antarmuka bersih dan cepat diakses dari berbagai perangkat",
+        "Streaming audio live JB Radio langsung di web browser & aplikasi mobile (Android/Expo)",
+        "Deteksi otomatis 17 program siaran real-time berdasarkan hari tayang & jam lokal",
+        "Fitur Sapa & Request Lagu (Live Chat) serta Ulasan & Rating bintang pendengar",
+        "Portal Penyiar Magang (status On Air, timer siaran, upload naskah PDF, pengajuan ganti jadwal)",
+        "Panel Admin & Monitor Digital Signage TV On-Air berbasis Node.js, Express, & MySQL",
       ],
-      tech: ["Node.js", "Laravel", "Mobile App"],
+      tech: ["Node.js", "Express", "React Native", "Expo", "MySQL"],
+      demoUrl: "apps/jb-radio/",
     },
     chatbot: {
       badge: "Web App",
@@ -1450,8 +1453,19 @@ document.addEventListener("DOMContentLoaded", () => {
         }),
       },
       {
+        id: "jbradio",
+        keywords: ["radio", "jbradio", "jb radio", "streaming", "siaran", "penyiar", "tekkomdik radio"],
+        reply: () => ({
+          text: "Tekkomdik Radio & Mobile JB Radio itu platform radio digital buatan Andre buat Jogja Belajar Radio DIY! Ada pemutar live streaming, jadwal 17 program real-time, live chat request lagu, portal penyiar magang, sampai monitor TV On-Air. Versi web live-nya udah bisa langsung dicoba di sini!",
+          actions: [
+            { label: "📻 Buka JB Radio Live →", href: "apps/jb-radio/", external: true },
+            { label: "Lihat Detail", onClick: () => openProjectModal("radio") },
+          ],
+        }),
+      },
+      {
         id: "apk",
-        keywords: ["apk", "android", "mobile", "react native", "expo", "pontren", "pesantren", "radar", "radio"],
+        keywords: ["apk", "android", "mobile", "react native", "expo", "pontren", "pesantren", "radar"],
         reply: () => ({
           text: "Andre juga bikin aplikasi Android (APK) pakai React Native, Expo, dan TypeScript yang nyambung ke backend Laravel/Node.js. Contoh nyatanya ada Pesantren Digital (Mobile Santri), Radar Mesin Waktu, sama Mobile JB Radio.",
           actions: [
@@ -1491,10 +1505,10 @@ document.addEventListener("DOMContentLoaded", () => {
         id: "proyek",
         keywords: ["proyek", "karya", "terbaik", "unggulan", "demo", "portfolio", "portofolio", "hasil"],
         reply: () => ({
-          text: "Total udah ada 13 proyek di sini—dan 7 di antaranya udah Live Web App/Game yang bisa langsung kamu coba sekarang di browser (Nusantara Quest 3D, ScreenCraft Pro, Smart Image Studio, Photobox Studio, CVPro ATS, TTD Digital, sama Watermark Aman). Mau coba yang mana dulu?",
+          text: "Total udah ada 13 proyek di sini—dan 8 di antaranya udah Live Web App/Game yang bisa langsung kamu coba sekarang di browser (JB Radio Live, Nusantara Quest 3D, ScreenCraft Pro, Smart Image Studio, Photobox Studio, CVPro ATS, TTD Digital, sama Watermark Aman). Mau coba yang mana dulu?",
           actions: [
+            { label: "📻 JB Radio Live", href: "apps/jb-radio/", external: true },
             { label: "🎮 Nusantara Quest", href: "apps/nusantara-quest/", external: true },
-            { label: "🎬 ScreenCraft Pro", href: "apps/screencraft-pro/", external: true },
             { label: "Lihat Semua →", onClick: () => { document.getElementById("proyek")?.scrollIntoView({ behavior: "smooth" }); closeAiPanel(); } },
           ],
         }),
