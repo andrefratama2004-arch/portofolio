@@ -1,5 +1,5 @@
 /* =====================================================
-   JB RADIO — LIVE WEB STUDIO (Jogja Belajar Radio DIY)
+   JB RADIO — LIVE WEB & MOBILE APP (Jogja Belajar Radio)
    ===================================================== */
 
 const STREAM_URL = "https://live.jbradio.jogjabelajar.org/stream";
@@ -96,6 +96,8 @@ function getInitials(name) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  const studioLayout = document.querySelector(".studio-layout");
+
   // === AUDIO STREAMING ===
   const audio = new Audio();
   audio.preload = "none";
@@ -103,8 +105,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let isPlaying = false;
   let isBuffering = false;
+  let currentMobileView = "live";
 
   const playToggleBtn = document.getElementById("playToggleBtn");
+  const miniPlayBtn = document.getElementById("miniPlayBtn");
+  const miniPlayer = document.getElementById("miniPlayer");
+  const miniIconPlay = document.getElementById("miniIconPlay");
+  const miniIconPause = document.getElementById("miniIconPause");
   const vinylDisc = document.getElementById("vinylDisc");
   const ambientGlow = document.getElementById("ambientGlow");
   const equalizer = document.getElementById("equalizer");
@@ -115,7 +122,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const volumeSlider = document.getElementById("volumeSlider");
   const volumeLabel = document.getElementById("volumeLabel");
 
-  // Pastikan nilai awal slider sinkron
   volumeSlider.value = "90";
   volumeLabel.textContent = "90%";
 
@@ -127,16 +133,25 @@ document.addEventListener("DOMContentLoaded", () => {
     ambientGlow.classList.toggle("playing", isPlaying);
     equalizer.classList.toggle("active", isPlaying);
 
+    if (miniIconPlay && miniIconPause) {
+      miniIconPlay.hidden = isPlaying;
+      miniIconPause.hidden = !isPlaying;
+    }
+
+    if (miniPlayer) {
+      miniPlayer.hidden = !(isPlaying && currentMobileView !== "live");
+    }
+
     if (isBuffering) {
       streamStatus.textContent = "Menghubungkan transmisi audio...";
     } else if (isPlaying) {
-      streamStatus.textContent = "♫ Mengudara langsung dengan kualitas HD jernih";
+      streamStatus.textContent = "♫ Mengudara langsung dengan kualitas HD";
     } else {
-      streamStatus.textContent = "Ketuk piringan di atas untuk mendengarkan siaran langsung";
+      streamStatus.textContent = "Ketuk piringan untuk memutar siaran langsung";
     }
   }
 
-  playToggleBtn.addEventListener("click", () => {
+  function togglePlayback() {
     if (!isPlaying && !isBuffering) {
       isBuffering = true;
       syncPlayerUI();
@@ -162,12 +177,55 @@ document.addEventListener("DOMContentLoaded", () => {
       isPlaying = false;
       syncPlayerUI();
     }
-  });
+  }
+
+  playToggleBtn.addEventListener("click", togglePlayback);
+  miniPlayBtn?.addEventListener("click", togglePlayback);
 
   volumeSlider.addEventListener("input", (e) => {
     const pct = parseInt(e.target.value, 10);
     audio.volume = Math.max(0, Math.min(1, pct / 100));
     volumeLabel.textContent = `${pct}%`;
+  });
+
+  // === NAVIGATION (Desktop Tabs + Mobile Native Screens) ===
+  function activateRightPanel(panelName) {
+    document.querySelectorAll(".studio-tab").forEach((b) => {
+      const active = b.dataset.panel === panelName;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".studio-panel").forEach((p) => {
+      p.classList.toggle("active", p.id === `panel-${panelName}`);
+    });
+  }
+
+  function setMobileView(viewName) {
+    currentMobileView = viewName;
+    if (studioLayout) studioLayout.dataset.mobileView = viewName;
+
+    document.querySelectorAll(".mnav-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mobileTab === viewName);
+    });
+
+    if (viewName !== "live") {
+      activateRightPanel(viewName);
+    }
+
+    syncPlayerUI();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.querySelectorAll(".studio-tab").forEach((btn) => {
+    btn.addEventListener("click", () => activateRightPanel(btn.dataset.panel));
+  });
+
+  document.querySelectorAll(".mnav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setMobileView(btn.dataset.mobileTab));
+  });
+
+  document.querySelectorAll("[data-mobile-goto]").forEach((btn) => {
+    btn.addEventListener("click", () => setMobileView(btn.dataset.mobileGoto));
   });
 
   // === CLOCK & ACTIVE BROADCAST ===
@@ -183,16 +241,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const activeProg = PROGRAMS.find((p) => isCurrentlyOnAir(p.waktu, p.jadwal, now));
     const titleEl = document.getElementById("activeShowTitle");
+    const miniTitleEl = document.getElementById("miniShowTitle");
     const metaEl = document.getElementById("activeShowMeta");
     const genreEl = document.getElementById("activeShowGenre");
     const todayInfoEl = document.getElementById("todayInfoText");
 
     if (activeProg) {
       titleEl.textContent = activeProg.nama;
+      if (miniTitleEl) miniTitleEl.textContent = activeProg.nama;
       metaEl.textContent = `Penyiar: JB RADIO · ${activeProg.waktu} WIB`;
-      genreEl.textContent = `🎵 ${activeProg.musik}`;
+      genreEl.textContent = activeProg.musik;
     } else {
       titleEl.textContent = "JB RADIO - SUARA EDUKASI";
+      if (miniTitleEl) miniTitleEl.textContent = "JB RADIO - SUARA EDUKASI";
       metaEl.textContent = "Penyiar: JB RADIO · Balai Tekkomdik DIY";
       genreEl.textContent = "Suara Edukasi & Hiburan DIY";
     }
@@ -236,21 +297,6 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll("[data-jfilter]").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       renderSchedule(new Date());
-    });
-  });
-
-  // === STUDIO TABS ===
-  document.querySelectorAll(".studio-tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.panel;
-      document.querySelectorAll(".studio-tab").forEach((b) => {
-        const active = b.dataset.panel === target;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
-      document.querySelectorAll(".studio-panel").forEach((p) => {
-        p.classList.toggle("active", p.id === `panel-${target}`);
-      });
     });
   });
 
@@ -348,6 +394,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const listEl = document.getElementById("reviewList");
     const avgEl = document.getElementById("avgRatingText");
     const totalEl = document.getElementById("totalReviewText");
+    const mobileSub = document.getElementById("mobileRatingSub");
 
     const avg =
       reviews.length > 0
@@ -356,6 +403,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (avgEl) avgEl.textContent = avg;
     if (totalEl) totalEl.textContent = `${reviews.length} ulasan pendengar`;
+    if (mobileSub) mobileSub.textContent = `Nilai pengalaman mendengarkan (★ ${avg} · ${reviews.length} ulasan)`;
 
     listEl.innerHTML = reviews
       .map((r) => {
@@ -408,6 +456,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   document.getElementById("openReviewBtn")?.addEventListener("click", openReviewModal);
+  document.getElementById("openReviewBtnMobile")?.addEventListener("click", openReviewModal);
   document.getElementById("openReviewBtn2")?.addEventListener("click", openReviewModal);
   document.getElementById("closeReviewBtn")?.addEventListener("click", closeReviewModal);
   document.getElementById("closeReviewX")?.addEventListener("click", closeReviewModal);
