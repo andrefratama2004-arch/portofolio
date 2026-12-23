@@ -163,14 +163,29 @@ async function apiRequest(path, options = {}) {
   if (!API_URL) {
     throw new Error("URL server backend belum diatur. Buka Portal Penyiar → Pengaturan URL Server Backend.");
   }
+  let token = "";
+  try {
+    const savedSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || "null");
+    if (savedSession && savedSession.token) token = savedSession.token;
+  } catch {}
+
+  const headers = {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.headers || {}),
+  };
+
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
+    headers,
   });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== "/api/login") {
+    try {
+      localStorage.removeItem(STORAGE_KEYS.session);
+    } catch {}
+    throw new Error("Sesi login berakhir. Silakan login kembali.");
+  }
   if (!res.ok && !data.status) {
     throw new Error(data.pesan || `HTTP ${res.status}`);
   }
@@ -300,6 +315,7 @@ document.addEventListener("DOMContentLoaded", () => {
           role: json.data.role === "admin" ? "admin" : "user",
           tanggal_mulai: json.data.tanggal_mulai || "",
           tanggal_selesai: json.data.tanggal_selesai || "",
+          token: json.token || "",
         };
         try {
           localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
@@ -680,7 +696,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function refreshPublicReviews() {
     if (!API_URL) return;
     try {
-      const json = await apiRequest("/api/admin/ulasan");
+      const json = await apiRequest("/api/ulasan-publik");
       reviewList = json.status === "sukses" && Array.isArray(json.data) ? json.data : [];
       renderReviews();
     } catch {}
