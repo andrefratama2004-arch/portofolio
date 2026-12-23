@@ -116,6 +116,27 @@ function formatTimer(sec) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+function formatTanggalIndoShort(tglStr) {
+  if (!tglStr) return "";
+  const clean = String(tglStr).includes("T") ? String(tglStr).split("T")[0] : String(tglStr).split(" ")[0];
+  const parts = clean.split("-");
+  if (parts.length !== 3) return clean;
+  const bulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
+  const idx = parseInt(parts[1], 10) - 1;
+  return `${parts[2]} ${bulan[idx] || parts[1]} ${parts[0]}`;
+}
+
+function formatWibTime(isoStr) {
+  if (!isoStr) return "";
+  try {
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return String(isoStr).replace("T", " ").substring(11, 16);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} WIB`;
+  } catch {
+    return "";
+  }
+}
+
 async function apiRequest(path, options = {}) {
   if (!API_URL) {
     throw new Error("URL server backend belum diatur. Buka Portal Penyiar → Pengaturan URL Server Backend.");
@@ -562,10 +583,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const html =
       chatList.length === 0
-        ? '<div class="empty-state">Belum ada pesan masuk di database.</div>'
+        ? '<div class="empty-state">Belum ada pesan atau request lagu hari ini. Jadilah yang pertama!</div>'
         : chatList
             .map((c) => {
-              const jam = c.created_at ? String(c.created_at).replace("T", " ").substring(11, 16) : "";
+              const jam = formatWibTime(c.created_at);
               return `
                 <div class="feed-card">
                   <div class="feed-top">
@@ -771,12 +792,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function fetchPenyiarDashboard() {
     if (!session) return;
-    const cleanName = String(session.nama || "Penyiar").trim();
-    const cleanCampus = String(session.universitas || "Kampus Mitra").replace(/[\r\n]+/g, " ").trim();
+    const cleanName = String(session.nama || "Penyiar").trim().toUpperCase();
+    const cleanCampus = String(session.universitas || "Kampus Mitra").replace(/[\r\n]+/g, " ").trim().toUpperCase();
     document.getElementById("penyiarNamaTitle").textContent = cleanName;
-    document.getElementById("penyiarKampusTitle").textContent = `${cleanCampus} · Penyiar`;
+    document.getElementById("penyiarKampusTitle").textContent = cleanCampus;
     const avatarEl = document.getElementById("penyiarAvatar");
     if (avatarEl) avatarEl.textContent = getInitials(cleanName);
+
+    const magangEl = document.getElementById("penyiarMasaMagang");
+    if (magangEl) {
+      const mulai = formatTanggalIndoShort(session.tanggal_mulai);
+      const selesai = formatTanggalIndoShort(session.tanggal_selesai);
+      magangEl.textContent =
+        mulai && selesai ? `🗓️ ${mulai} s/d ${selesai}` : "🗓️ Siklus Magang Aktif";
+    }
 
     try {
       const [jadwalUserRes, riwayatRes, progRes] = await Promise.all([
