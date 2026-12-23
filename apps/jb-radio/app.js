@@ -83,6 +83,28 @@ function isCurrentlyOnAir(waktuStr, jadwalHari, now = new Date()) {
   return nowDec >= startDec && nowDec < endDec;
 }
 
+function getWaktuStatus(tanggalStr, waktuStr, now = new Date()) {
+  if (!tanggalStr || !waktuStr || !waktuStr.includes("-")) return "SEKARANG";
+  try {
+    const datePart = String(tanggalStr).includes("T") ? String(tanggalStr).split("T")[0] : String(tanggalStr);
+    const [startRaw, endRaw] = waktuStr.split("-");
+    const [sh, sm] = startRaw.trim().replace(/\./g, ":").split(":");
+    const [eh, em] = endRaw.trim().replace(/\./g, ":").split(":");
+
+    const startTime = new Date(`${datePart}T00:00:00`);
+    startTime.setHours(parseInt(sh, 10), parseInt(sm || "0", 10), 0, 0);
+
+    const endTime = new Date(`${datePart}T00:00:00`);
+    endTime.setHours(parseInt(eh, 10), parseInt(em || "0", 10), 59, 999);
+
+    if (now < startTime) return "BELUM";
+    if (now > endTime) return "TERLEWAT";
+    return "SEKARANG";
+  } catch {
+    return "SEKARANG";
+  }
+}
+
 function showToast(msg) {
   const el = document.getElementById("toast");
   if (!el) return;
@@ -325,6 +347,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const miniPlayer = document.getElementById("miniPlayer");
   const miniIconPlay = document.getElementById("miniIconPlay");
   const miniIconPause = document.getElementById("miniIconPause");
+  const penyiarPlayBtn = document.getElementById("penyiarPlayBtn");
+  const penyiarIconPlay = document.getElementById("penyiarIconPlay");
+  const penyiarIconPause = document.getElementById("penyiarIconPause");
+  const penyiarIconLoading = document.getElementById("penyiarIconLoading");
   const vinylDisc = document.getElementById("vinylDisc");
   const equalizer = document.getElementById("equalizer");
   const iconPlay = document.getElementById("iconPlay");
@@ -337,16 +363,32 @@ document.addEventListener("DOMContentLoaded", () => {
   volumeSlider.value = "90";
   volumeLabel.textContent = "90%";
 
+  function setExclusiveIcon(playEl, pauseEl, loadEl, playing, buffering) {
+    if (playEl) {
+      playEl.hidden = playing || buffering;
+      playEl.style.display = !playing && !buffering ? "block" : "none";
+    }
+    if (pauseEl) {
+      pauseEl.hidden = !playing || buffering;
+      pauseEl.style.display = playing && !buffering ? "block" : "none";
+    }
+    if (loadEl) {
+      loadEl.hidden = !buffering;
+      loadEl.style.display = buffering ? "inline-block" : "none";
+    }
+  }
+
   function syncPlayerUI() {
-    iconPlay.hidden = isPlaying || isBuffering;
-    iconPause.hidden = !isPlaying || isBuffering;
-    iconLoading.hidden = !isBuffering;
+    setExclusiveIcon(iconPlay, iconPause, iconLoading, isPlaying, isBuffering);
+    setExclusiveIcon(penyiarIconPlay, penyiarIconPause, penyiarIconLoading, isPlaying, isBuffering);
+    penyiarPlayBtn?.classList.toggle("playing", isPlaying);
+
     vinylDisc.classList.toggle("spinning", isPlaying);
     equalizer.classList.toggle("active", isPlaying);
 
     if (miniIconPlay && miniIconPause) {
-      miniIconPlay.hidden = isPlaying;
-      miniIconPause.hidden = !isPlaying;
+      miniIconPlay.style.display = isPlaying ? "none" : "block";
+      miniIconPause.style.display = isPlaying ? "block" : "none";
     }
     if (miniPlayer) {
       miniPlayer.hidden = !(isPlaying && currentMobileView !== "live");
@@ -355,7 +397,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isBuffering) {
       streamStatus.textContent = "Menghubungkan transmisi audio...";
     } else if (isPlaying) {
-      streamStatus.textContent = "♫ Mengudara langsung dengan kualitas HD";
+      streamStatus.textContent = "Mengudara langsung";
     } else {
       streamStatus.textContent = "Ketuk piringan untuk memutar siaran langsung";
     }
@@ -391,6 +433,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   playToggleBtn.addEventListener("click", togglePlayback);
   miniPlayBtn?.addEventListener("click", togglePlayback);
+  penyiarPlayBtn?.addEventListener("click", togglePlayback);
 
   volumeSlider.addEventListener("input", (e) => {
     const pct = parseInt(e.target.value, 10);
@@ -866,8 +909,24 @@ document.addEventListener("DOMContentLoaded", () => {
       jadwalEl.innerHTML = activeList
         .map((s) => {
           const status = s.status_kehadiran || "Proses";
-          const statusClass = status === "On Air" ? "onair" : status === "Pending" ? "pending" : "proses";
-          const btnLabel = status === "On Air" ? "Akhiri" : status === "Pending" ? "Pending" : "Mulai On Air";
+          const statusWaktu = getWaktuStatus(s.tanggal, s.waktu);
+          let statusClass = "proses";
+          let btnLabel = "Mulai On Air";
+
+          if (status === "On Air") {
+            statusClass = "onair";
+            btnLabel = "Akhiri Sesi";
+          } else if (status === "Pending") {
+            statusClass = "pending";
+            btnLabel = "Pending";
+          } else if (statusWaktu === "BELUM") {
+            statusClass = "belum";
+            btnLabel = "Belum Mulai";
+          } else if (statusWaktu === "TERLEWAT") {
+            statusClass = "expired";
+            btnLabel = "Terlewat";
+          }
+
           return `
             <article class="prog-card ${status === "On Air" ? "active-now" : ""}">
               <div class="prog-top">
@@ -896,6 +955,16 @@ document.addEventListener("DOMContentLoaded", () => {
           }
           if (item.status_kehadiran === "On Air") {
             openNaskahModal(item);
+            return;
+          }
+          // Disiplin jam siaran: tidak bisa On Air sebelum jamnya atau jika sudah terlewat
+          const statusWaktu = getWaktuStatus(item.tanggal, item.waktu);
+          if (statusWaktu === "BELUM") {
+            showToast(`Belum waktunya! Siaran dijadwalkan pukul ${item.waktu} WIB.`);
+            return;
+          }
+          if (statusWaktu === "TERLEWAT") {
+            showToast("Waktu siaran sudah habis (terlewat). Tidak dapat memulai On Air.");
             return;
           }
           try {

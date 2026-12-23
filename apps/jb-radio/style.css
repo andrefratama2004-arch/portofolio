@@ -39,6 +39,7 @@ html, body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  touch-action: manipulation;
 }
 
 .app-view { display: none; min-height: calc(100vh - 58px); }
@@ -1043,7 +1044,45 @@ input:focus, select:focus, textarea:focus {
 .status-action-btn.onair   { background: var(--red); color: #fff; }
 .status-action-btn.pending { background: #fef3c7; color: #b45309; }
 .status-action-btn.selesai { background: #dcfce7; color: #15803d; }
-.status-action-btn.expired { background: #f1f5f9; color: #94a3b8; cursor: default; }
+.status-action-btn.belum   { background: #e2e8f0; color: #475569; }
+.status-action-btn.expired { background: #fee2e2; color: #b91c1c; }
+
+/* PEMUTAR RADIO DI PORTAL PENYIAR */
+.penyiar-audio-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.penyiar-audio-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.penyiar-play-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  background: var(--emerald-950);
+  color: var(--gold-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+
+.penyiar-play-btn.playing {
+  background: var(--gold);
+  color: var(--emerald-950);
+}
+
+.penyiar-play-btn:active {
+  transform: scale(0.94);
+}
 
 .approval-actions { display: flex; gap: 8px; margin-top: 10px; }
 
