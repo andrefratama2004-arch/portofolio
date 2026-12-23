@@ -16,7 +16,7 @@
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <div class="bg-orb orb-1" aria-hidden="true"></div>
@@ -291,48 +291,41 @@
   </div>
 
   <!-- =========================================================
-       MODE 2: HALAMAN LOGIN PORTAL (Aman tanpa password nyata)
+       MODE 2: HALAMAN LOGIN PORTAL (Login Asli via Backend API)
        ========================================================= -->
   <div id="view-login" class="app-view">
     <div class="auth-wrap">
       <div class="auth-card">
         <div class="auth-header">
           <img src="jbradio-logo.png" alt="JB Radio" class="auth-logo" />
-          <h1>Portal Siaran JB Radio</h1>
-          <p>Masuk sebagai Penyiar Magang atau Administrator</p>
+          <h1>Masuk Portal JB Radio</h1>
+          <p>Silakan masukkan kredensial resmi Penyiar atau Administrator</p>
         </div>
-
-        <div class="demo-notice">
-          <strong>Mode Demo Portofolio (Aman)</strong>
-          <span>Tidak ada password asli yang disimpan di GitHub. Pilih peran atau gunakan tombol masuk cepat di bawah untuk mencoba seluruh fitur secara langsung.</span>
-        </div>
-
-        <div class="quick-login-row">
-          <button type="button" class="quick-btn penyiar" id="quickLoginPenyiar">
-            🎙️ Masuk Demo Penyiar
-          </button>
-          <button type="button" class="quick-btn admin" id="quickLoginAdmin">
-            🛡️ Masuk Demo Admin
-          </button>
-        </div>
-
-        <div class="auth-divider"><span>atau masuk dengan nama sendiri</span></div>
 
         <form id="portalLoginForm" class="studio-form compact">
-          <label for="loginRole">Pilih Peran</label>
-          <div class="role-switch">
-            <button type="button" class="role-opt active" data-role="penyiar">Penyiar Magang</button>
-            <button type="button" class="role-opt" data-role="admin">Administrator</button>
+          <label for="loginNama">Nama Pengguna / Penyiar</label>
+          <input type="text" id="loginNama" placeholder="Masukkan nama pengguna..." autocomplete="username" required maxlength="60" />
+
+          <label for="loginPassword">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="loginPassword" placeholder="Masukkan password..." autocomplete="current-password" required maxlength="100" />
+            <button type="button" class="toggle-pass-btn" id="togglePassBtn" aria-label="Tampilkan password">👁️</button>
           </div>
 
-          <label for="loginNama">Nama Pengguna</label>
-          <input type="text" id="loginNama" placeholder="Contoh: Andre Fratama" required maxlength="40" />
-
-          <label for="loginKampus" id="loginKampusLabel">Asal Universitas / Instansi</label>
-          <input type="text" id="loginKampus" placeholder="Contoh: UNU Yogyakarta" maxlength="50" />
-
-          <button type="submit" class="primary-btn" style="margin-top: 6px;">MASUK PORTAL</button>
+          <button type="submit" class="primary-btn" id="loginSubmitBtn" style="margin-top: 8px;">MASUK PORTAL</button>
         </form>
+
+        <details class="server-config-box">
+          <summary>⚙️ Pengaturan URL Server Backend</summary>
+          <p class="server-hint">
+            Saat dibuka dari GitHub Pages (HTTPS), masukkan URL publik HTTPS backend Node.js kamu (misal Cloudflare Tunnel / Railway / Render / VPS) agar terhubung ke database MySQL.
+          </p>
+          <div class="server-input-row">
+            <input type="url" id="apiBaseInput" placeholder="https://api-jbradio.domainkamu.com" />
+            <button type="button" class="gold-btn" id="saveApiBaseBtn">Simpan</button>
+          </div>
+          <div class="server-status-line" id="apiBaseStatus"></div>
+        </details>
 
         <button type="button" class="ghost-btn full-w" id="backToPublicFromLogin">
           &larr; Kembali ke Beranda Publik
@@ -631,6 +624,6 @@
   <!-- TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

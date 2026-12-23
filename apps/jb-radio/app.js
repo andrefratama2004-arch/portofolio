@@ -1,45 +1,51 @@
 /* =====================================================
-   JB RADIO — LIVE WEB, PORTAL PENYIAR & PANEL ADMIN
-   (Mode Demo Portofolio — Tanpa Password Hardcoded)
+   JB RADIO — REAL API CLIENT (Publik, Penyiar & Admin)
+   Terhubung langsung ke Backend Node.js + MySQL
    ===================================================== */
 
 const STREAM_URL = "https://live.jbradio.jogjabelajar.org/stream";
 const STORAGE_KEYS = {
-  chats: "jbradio_portfolio_chat_v3",
-  reviews: "jbradio_portfolio_reviews_v3",
-  schedules: "jbradio_portfolio_schedules_v3",
-  session: "jbradio_portfolio_session_v3",
+  apiBase: "jbradio_api_base_url",
+  session: "jbradio_user_session",
 };
-
-const PROGRAMS = [
-  { id: 1, nama: "GUDEG JOGJA (GOOD MORNING MARI MANDEG MAMPIR JBR AJA)", waktu: "06.00-08.00", musik: "Indo / Manca 2020-2026", jadwal: "SETIAP HARI" },
-  { id: 2, nama: "LANOSTA ZONE (LAGU NOSTALGIA)", waktu: "08.00-09.00", musik: "Indo / Manca Nostalgia Lama", jadwal: "SETIAP HARI" },
-  { id: 3, nama: "BRUNCH ALA JBR", waktu: "09.00-10.00", musik: "Indo / Manca 2013-2020", jadwal: "SETIAP HARI" },
-  { id: 4, nama: "BALAITEKKOMDIK NEWS", waktu: "10.00-11.00", musik: "Indo Slow", jadwal: "SETIAP HARI" },
-  { id: 5, nama: "INSPIRATIVE PROGRAM", waktu: "11.00-12.00", musik: "Program Edukasi & Inspirasi", jadwal: "SETIAP HARI" },
-  { id: 6, nama: "LINTAS INFORMASI TERKINI", waktu: "12.00-13.00", musik: "Indo / Manca Terbaru", jadwal: "SETIAP HARI" },
-  { id: 7, nama: "NGUDARKAWRUH KEBUDAYAAN", waktu: "13.00-14.00", musik: "Campursari / Langgam Lama", jadwal: "SETIAP HARI" },
-  { id: 8, nama: "GODAIN (GOYANG DANGDUT PALING IN)", waktu: "14.00-15.00", musik: "Campursari / Dangdut Baru", jadwal: "SETIAP HARI" },
-  { id: 9, nama: "TAU GAK SIH?", waktu: "15.00-16.00", musik: "Manca After Hits", jadwal: "SENIN-JUMAT" },
-  { id: 10, nama: "SERANGKAI (SHARING DAN BELAJAR BARENG SKAI)", waktu: "15.00-17.00", musik: "Manca After Hits", jadwal: "SABTU-MINGGU" },
-  { id: 11, nama: "SUNSET MOOD", waktu: "17.00-18.00", musik: "Indo Lama 2012-2019", jadwal: "SETIAP HARI" },
-  { id: 12, nama: "PERSADA ZONE", waktu: "18.00-19.00", musik: "Indo Terbaru", jadwal: "SETIAP HARI" },
-  { id: 13, nama: "SINAU BARENG JBR", waktu: "19.00-20.00", musik: "Indo / Manca Terbaru", jadwal: "SENIN-JUMAT" },
-  { id: 14, nama: "SATNITE FEVER", waktu: "20.00-21.00", musik: "Indo / Manca Terbaru", jadwal: "SABTU" },
-  { id: 15, nama: "SUNDAY GEEK", waktu: "21.00-22.00", musik: "Electronic Dance Music", jadwal: "MINGGU" },
-  { id: 16, nama: "INTM", waktu: "22.00-23.00", musik: "Manca 2013-2023", jadwal: "SETIAP HARI" },
-  { id: 17, nama: "INSOM CLUB", waktu: "23.00-24.00", musik: "Music Slow", jadwal: "SETIAP HARI" },
-];
-
-const DEMO_PENYIAR = [
-  { nama: "Andre Fratama", kampus: "UNU Yogyakarta" },
-  { nama: "Ridwan Saputra", kampus: "UIN Sunan Kalijaga" },
-  { nama: "Siska Rahmawati", kampus: "UNY Yogyakarta" },
-  { nama: "Nadia Putri", kampus: "UMY Yogyakarta" },
-];
 
 const DAY_MAP = { MINGGU: 0, SENIN: 1, SELASA: 2, RABU: 3, KAMIS: 4, JUMAT: 5, SABTU: 6 };
 const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+function resolveInitialApiBase() {
+  const params = new URLSearchParams(window.location.search);
+  const queryApi = params.get("api");
+  if (queryApi && /^https?:\/\//i.test(queryApi.trim())) {
+    const clean = queryApi.trim().replace(/\/+$/, "");
+    try {
+      localStorage.setItem(STORAGE_KEYS.apiBase, clean);
+    } catch {}
+    return clean;
+  }
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEYS.apiBase);
+    if (saved && /^https?:\/\//i.test(saved)) return saved.replace(/\/+$/, "");
+  } catch {}
+
+  const host = window.location.hostname;
+  const isLocal =
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host.endsWith(".test") ||
+    host.endsWith(".local") ||
+    /^192\.168\./.test(host) ||
+    /^10\./.test(host) ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(host);
+
+  if (isLocal) {
+    return `http://${host}:3000`;
+  }
+
+  return "";
+}
+
+let API_URL = resolveInitialApiBase();
 
 function getLocalDateStr(date = new Date()) {
   const y = date.getFullYear();
@@ -50,8 +56,8 @@ function getLocalDateStr(date = new Date()) {
 
 function isScheduledForDay(jadwalHari, now = new Date()) {
   if (!jadwalHari) return true;
-  const norm = jadwalHari.trim().toUpperCase();
-  if (norm.includes("SETIAP HARI")) return true;
+  const norm = String(jadwalHari).trim().toUpperCase();
+  if (!norm || norm.includes("SETIAP HARI")) return true;
   const today = now.getDay();
   if (norm.includes("-")) {
     const [startRaw, endRaw] = norm.split("-").map((s) => s.trim());
@@ -82,11 +88,11 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.remove("show"), 2700);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 3200);
 }
 
 function escapeHtml(str) {
-  return String(str)
+  return String(str ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -109,71 +115,70 @@ function formatTimer(sec) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-function loadStorage(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
-    return parsed !== null ? parsed : fallback;
-  } catch {
-    return fallback;
+async function apiRequest(path, options = {}) {
+  if (!API_URL) {
+    throw new Error("URL server backend belum diatur. Buka Portal Penyiar → Pengaturan URL Server Backend.");
   }
-}
-
-function saveStorage(key, data) {
-  try {
-    localStorage.setItem(key, JSON.stringify(data));
-  } catch {}
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok && !data.status) {
+    throw new Error(data.pesan || `HTTP ${res.status}`);
+  }
+  return data;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   const todayStr = getLocalDateStr();
 
-  // === STATE DATA (Tersinkron antar Publik, Penyiar, dan Admin) ===
-  let chats = loadStorage(STORAGE_KEYS.chats, [
-    { nama: "Raka", wilayah: "Sleman", pesan: "Halo penyiar JB Radio! Request lagu Sheila On 7 - Dan dong buat nemenin belajar!", waktu: "13:15" },
-    { nama: "Nadia", wilayah: "Bantul", pesan: "Salam buat teman-teman magang di Balai Tekkomdik DIY, semangat siarannya!", waktu: "12:40" },
-  ]);
+  // === STATE DARI DATABASE REAL (ZERO DUMMY) ===
+  let programList = [];
+  let jadwalGlobalList = [];
+  let chatList = [];
+  let reviewList = [];
+  let penyiarJadwalList = [];
+  let penyiarRiwayatList = [];
+  let adminPengajuanList = [];
+  let adminPenyiarStats = [];
 
-  let reviews = loadStorage(STORAGE_KEYS.reviews, [
-    { nama: "Siska Rahmawati", rating: 5, komentar: "Kualitas audio streaming-nya jernih banget, pilihan lagunya juga cocok buat nemenin belajar!", waktu: "Hari ini" },
-    { nama: "Dimas Pratama", rating: 5, komentar: "Keren banget aplikasinya! Jadwal siarannya rapi dan langsung kelihatan acara apa yang lagi tayang.", waktu: "Kemarin" },
-  ]);
+  let session = null;
+  try {
+    session = JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || "null");
+  } catch {}
 
-  let schedules = loadStorage(STORAGE_KEYS.schedules, [
-    {
-      id: 101,
-      penyiar: "Andre Fratama",
-      kampus: "UNU Yogyakarta",
-      programId: 1,
-      tanggal: todayStr,
-      status: "Proses",
-      catatan: "Semangat pagi sobat belajar DIY!",
-      naskah: "",
-    },
-    {
-      id: 102,
-      penyiar: "Andre Fratama",
-      kampus: "UNU Yogyakarta",
-      programId: 6,
-      tanggal: todayStr,
-      status: "Selesai",
-      catatan: "Berita edukasi harian selesai dibawakan.",
-      naskah: "naskah_lintas_informasi.pdf",
-    },
-    {
-      id: 103,
-      penyiar: "Ridwan Saputra",
-      kampus: "UIN Sunan Kalijaga",
-      programId: 7,
-      tanggal: todayStr,
-      status: "Pending",
-      catatan: "[PENGAJUAN TAMBAH JADWAL] Siap membawakan program kebudayaan.",
-      naskah: "",
-    },
-  ]);
+  // === PENGATURAN URL SERVER BACKEND ===
+  const apiBaseInput = document.getElementById("apiBaseInput");
+  const apiBaseStatus = document.getElementById("apiBaseStatus");
 
-  let session = loadStorage(STORAGE_KEYS.session, null); // { role: 'penyiar'|'admin', nama, kampus }
+  function syncApiStatusLabel() {
+    if (apiBaseInput) apiBaseInput.value = API_URL;
+    if (apiBaseStatus) {
+      apiBaseStatus.textContent = API_URL
+        ? `Terhubung ke: ${API_URL}`
+        : "Belum diatur. Masukkan URL HTTPS backend Node.js kamu.";
+    }
+  }
+  syncApiStatusLabel();
+
+  document.getElementById("saveApiBaseBtn")?.addEventListener("click", () => {
+    const val = (apiBaseInput?.value || "").trim().replace(/\/+$/, "");
+    if (!val || !/^https?:\/\//i.test(val)) {
+      showToast("Masukkan URL server yang valid (contoh: https://xxx.trycloudflare.com)");
+      return;
+    }
+    API_URL = val;
+    try {
+      localStorage.setItem(STORAGE_KEYS.apiBase, API_URL);
+    } catch {}
+    syncApiStatusLabel();
+    showToast("URL Server disimpan! Memuat data dari database...");
+    refreshAllPublicData();
+  });
 
   // === VIEW SWITCHER ===
   const portalActionBtn = document.getElementById("portalActionBtn");
@@ -190,14 +195,12 @@ document.addEventListener("DOMContentLoaded", () => {
           ? "Panel Admin"
           : "Portal Saya"
         : "Portal Penyiar";
-    } else if (viewName === "login") {
-      portalActionLabel.textContent = "Beranda Live";
     } else {
       portalActionLabel.textContent = "Beranda Live";
     }
 
-    if (viewName === "penyiar") renderPenyiarDashboard();
-    if (viewName === "admin") renderAdminDashboard();
+    if (viewName === "penyiar") fetchPenyiarDashboard();
+    if (viewName === "admin") fetchAdminDashboard();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -205,7 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const isPublicActive = document.getElementById("view-public").classList.contains("active");
     if (isPublicActive) {
       if (session) {
-        switchAppView(session.role);
+        switchAppView(session.role === "admin" ? "admin" : "penyiar");
       } else {
         switchAppView("login");
       }
@@ -217,49 +220,66 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("brandHomeBtn")?.addEventListener("click", () => switchAppView("public"));
   document.getElementById("backToPublicFromLogin")?.addEventListener("click", () => switchAppView("public"));
 
-  // === LOGIN PORTAL (Aman: tanpa password hardcoded) ===
-  let selectedLoginRole = "penyiar";
-
-  document.querySelectorAll("#portalLoginForm .role-opt").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      selectedLoginRole = btn.dataset.role;
-      document.querySelectorAll("#portalLoginForm .role-opt").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const kampusInput = document.getElementById("loginKampus");
-      const kampusLabel = document.getElementById("loginKampusLabel");
-      const isAdmin = selectedLoginRole === "admin";
-      kampusInput.hidden = isAdmin;
-      kampusLabel.hidden = isAdmin;
-    });
+  // === LOGIN ASLI (NAMA + PASSWORD VIA /api/login) ===
+  const togglePassBtn = document.getElementById("togglePassBtn");
+  const loginPasswordInput = document.getElementById("loginPassword");
+  togglePassBtn?.addEventListener("click", () => {
+    const isPass = loginPasswordInput.type === "password";
+    loginPasswordInput.type = isPass ? "text" : "password";
+    togglePassBtn.textContent = isPass ? "🙈" : "👁️";
   });
 
-  function loginAs(role, nama, kampus = "Balai Tekkomdik DIY") {
-    session = { role, nama, kampus };
-    saveStorage(STORAGE_KEYS.session, session);
-    showToast(`Berhasil masuk sebagai ${role === "admin" ? "Administrator" : "Penyiar"}: ${nama}`);
-    switchAppView(role);
-  }
-
-  document.getElementById("quickLoginPenyiar")?.addEventListener("click", () => {
-    loginAs("penyiar", "Andre Fratama", "UNU Yogyakarta");
-  });
-
-  document.getElementById("quickLoginAdmin")?.addEventListener("click", () => {
-    loginAs("admin", "Admin Tekkomdik", "Balai Tekkomdik DIY");
-  });
-
-  document.getElementById("portalLoginForm")?.addEventListener("submit", (e) => {
+  document.getElementById("portalLoginForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const nama = document.getElementById("loginNama").value.trim();
-    const kampus = document.getElementById("loginKampus").value.trim() || "Kampus Mitra";
-    if (!nama) return;
-    loginAs(selectedLoginRole, nama, selectedLoginRole === "admin" ? "Balai Tekkomdik DIY" : kampus);
+    const password = loginPasswordInput.value;
+    if (!nama || !password) {
+      showToast("Nama Pengguna dan Password wajib diisi!");
+      return;
+    }
+
+    const submitBtn = document.getElementById("loginSubmitBtn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Memeriksa...";
+
+    try {
+      const json = await apiRequest("/api/login", {
+        method: "POST",
+        body: JSON.stringify({ nama, password }),
+      });
+
+      if (json.status === "sukses" && json.data) {
+        session = {
+          id: json.data.id,
+          nama: json.data.nama,
+          universitas: json.data.universitas || "Kampus Mitra",
+          role: json.data.role === "admin" ? "admin" : "user",
+          tanggal_mulai: json.data.tanggal_mulai || "",
+          tanggal_selesai: json.data.tanggal_selesai || "",
+        };
+        try {
+          localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+        } catch {}
+        loginPasswordInput.value = "";
+        showToast(`Selamat datang, ${session.nama}!`);
+        switchAppView(session.role === "admin" ? "admin" : "penyiar");
+      } else {
+        showToast(json.pesan || "Nama Pengguna atau Password salah.");
+      }
+    } catch (err) {
+      showToast(err.message || "Gagal terhubung ke server backend.");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "MASUK PORTAL";
+    }
   });
 
   function handleLogout() {
     if (!window.confirm("Yakin ingin keluar dari portal JB Radio?")) return;
     session = null;
-    saveStorage(STORAGE_KEYS.session, null);
+    try {
+      localStorage.removeItem(STORAGE_KEYS.session);
+    } catch {}
     stopOnAirTimer();
     showToast("Anda telah keluar dari portal.");
     switchAppView("public");
@@ -268,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("penyiarLogoutBtn")?.addEventListener("click", handleLogout);
   document.getElementById("adminLogoutBtn")?.addEventListener("click", handleLogout);
 
-  // === AUDIO STREAMING (PUBLIK) ===
+  // === AUDIO STREAMING ===
   const studioLayout = document.querySelector(".studio-layout");
   const audio = new Audio();
   audio.preload = "none";
@@ -358,7 +378,7 @@ document.addEventListener("DOMContentLoaded", () => {
     volumeLabel.textContent = `${pct}%`;
   });
 
-  // === NAVIGATION PUBLIK (Desktop Tabs + Mobile Bottom Nav) ===
+  // === NAVIGATION PUBLIK ===
   function activateRightPanel(panelName) {
     document.querySelectorAll(".studio-tab").forEach((b) => {
       const active = b.dataset.panel === panelName;
@@ -391,72 +411,124 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => setMobileView(btn.dataset.mobileGoto));
   });
 
-  // === CLOCK & PUBLIC BROADCAST ===
+  // === PUBLIC DATA FETCHING (100% DARI MYSQL API) ===
   let jadwalFilter = "today";
 
-  function updateClockAndBroadcast() {
+  async function refreshPublicSchedule() {
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, "0");
     const mm = String(now.getMinutes()).padStart(2, "0");
-
     const clockText = document.getElementById("liveClockText");
     if (clockText) clockText.textContent = `${hh}:${mm} WIB`;
+    const todayInfoEl = document.getElementById("todayInfoText");
+    if (todayInfoEl) todayInfoEl.textContent = `Hari ini: ${DAY_NAMES[now.getDay()]}, pukul ${hh}:${mm} WIB`;
 
-    const liveSchedule = schedules.find((s) => s.status === "On Air");
-    const activeProg = liveSchedule
-      ? PROGRAMS.find((p) => p.id === liveSchedule.programId)
-      : PROGRAMS.find((p) => isCurrentlyOnAir(p.waktu, p.jadwal, now));
+    if (!API_URL) {
+      document.getElementById("scheduleList").innerHTML =
+        '<div class="empty-state">Server backend belum terhubung.<br/>Buka <strong>Portal Penyiar → ⚙️ Pengaturan URL Server Backend</strong> untuk menyambungkan ke database MySQL.</div>';
+      return;
+    }
+
+    try {
+      const [jadwalRes, globalRes] = await Promise.all([
+        apiRequest("/api/jadwal"),
+        apiRequest("/api/jadwal-global").catch(() => null),
+      ]);
+      programList = Array.isArray(jadwalRes.program) ? jadwalRes.program : [];
+      jadwalGlobalList =
+        globalRes && Array.isArray(globalRes.data)
+          ? globalRes.data
+          : Array.isArray(jadwalRes.jadwal_terisi)
+            ? jadwalRes.jadwal_terisi
+            : [];
+
+      updateActiveBroadcastUI(now);
+      renderPublicSchedule(now);
+    } catch (err) {
+      document.getElementById("scheduleList").innerHTML = `<div class="empty-state">Gagal memuat jadwal dari server (${escapeHtml(err.message)}).</div>`;
+    }
+  }
+
+  function updateActiveBroadcastUI(now = new Date()) {
+    const today = getLocalDateStr(now);
+    const todaySlots = jadwalGlobalList.filter((item) => {
+      const tgl = item.tanggal ? String(item.tanggal).split("T")[0] : "";
+      return tgl === today;
+    });
+
+    const liveSlot = todaySlots.find((s) => s.status === "On Air");
+    const timedSlot = todaySlots.find((s) => {
+      const master = programList.find(
+        (p) =>
+          p.id === s.program_id ||
+          String(p.program_siaran || "").toLowerCase().trim() === String(s.nama_acara || "").toLowerCase().trim()
+      );
+      return isCurrentlyOnAir(s.waktu, master?.jadwal, now);
+    });
+    const masterProg = programList.find((p) => isCurrentlyOnAir(p.waktu, p.jadwal, now));
 
     const titleEl = document.getElementById("activeShowTitle");
     const miniTitleEl = document.getElementById("miniShowTitle");
     const metaEl = document.getElementById("activeShowMeta");
     const genreEl = document.getElementById("activeShowGenre");
-    const todayInfoEl = document.getElementById("todayInfoText");
 
-    if (activeProg) {
-      const hostName = liveSchedule ? liveSchedule.penyiar.toUpperCase() : "JB RADIO";
-      titleEl.textContent = activeProg.nama;
-      if (miniTitleEl) miniTitleEl.textContent = activeProg.nama;
-      metaEl.textContent = `Penyiar: ${hostName} · ${activeProg.waktu} WIB`;
-      genreEl.textContent = activeProg.musik;
+    const chosen = liveSlot || timedSlot;
+    if (chosen) {
+      const title = chosen.nama_acara || "JB RADIO - SUARA EDUKASI";
+      const host = String(chosen.nama_penyiar || "JB RADIO").toUpperCase();
+      titleEl.textContent = title;
+      if (miniTitleEl) miniTitleEl.textContent = title;
+      metaEl.textContent = `Penyiar: ${host} · ${chosen.waktu || ""} WIB`;
+      genreEl.textContent = chosen.jenis_musik || "Jogja Belajar Radio";
+    } else if (masterProg) {
+      titleEl.textContent = masterProg.program_siaran;
+      if (miniTitleEl) miniTitleEl.textContent = masterProg.program_siaran;
+      metaEl.textContent = `Penyiar: JB RADIO · ${masterProg.waktu} WIB`;
+      genreEl.textContent = masterProg.jenis_musik || "Edukasi & Hiburan";
     } else {
       titleEl.textContent = "JB RADIO - SUARA EDUKASI";
       if (miniTitleEl) miniTitleEl.textContent = "JB RADIO - SUARA EDUKASI";
       metaEl.textContent = "Penyiar: JB RADIO · Balai Tekkomdik DIY";
       genreEl.textContent = "Suara Edukasi & Hiburan DIY";
     }
-
-    todayInfoEl.textContent = `Hari ini: ${DAY_NAMES[now.getDay()]}, pukul ${hh}:${mm} WIB`;
-    renderSchedule(now);
   }
 
-  function renderSchedule(now = new Date()) {
+  function renderPublicSchedule(now = new Date()) {
     const container = document.getElementById("scheduleList");
+    if (programList.length === 0) {
+      container.innerHTML = '<div class="empty-state">Belum ada data program siaran di database.</div>';
+      return;
+    }
+
+    const today = getLocalDateStr(now);
     const list =
       jadwalFilter === "today"
-        ? PROGRAMS.filter((p) => isScheduledForDay(p.jadwal, now))
-        : PROGRAMS;
-    const today = getLocalDateStr(now);
+        ? programList.filter((p) => isScheduledForDay(p.jadwal, now))
+        : programList;
 
     container.innerHTML = list
       .map((p) => {
-        const assigned = schedules.find(
-          (s) => s.tanggal === today && s.programId === p.id && s.status !== "Pending" && s.status !== "Ditolak"
-        );
+        const assigned = jadwalGlobalList.find((g) => {
+          const tgl = g.tanggal ? String(g.tanggal).split("T")[0] : "";
+          return (
+            tgl === today &&
+            String(g.nama_acara || "").toLowerCase().trim() === String(p.program_siaran || "").toLowerCase().trim()
+          );
+        });
         const live = assigned?.status === "On Air" || isCurrentlyOnAir(p.waktu, p.jadwal, now);
-        const host = assigned ? assigned.penyiar : "JB RADIO";
+        const host = assigned?.nama_penyiar ? String(assigned.nama_penyiar).toUpperCase() : "JB RADIO";
         return `
           <article class="prog-card ${live ? "active-now" : ""}">
             <div>
               ${live ? '<div class="onair-pill">● SEDANG SIARAN</div>' : ""}
               <div class="prog-top">
-                <div class="prog-name">${escapeHtml(p.nama)}</div>
-                <span class="time-pill">${escapeHtml(p.waktu)}</span>
+                <div class="prog-name">${escapeHtml(p.program_siaran)}</div>
+                <span class="time-pill">${escapeHtml(p.waktu || "-")}</span>
               </div>
             </div>
             <div class="prog-footer">
-              <span>🎙️ ${escapeHtml(host)} · ${escapeHtml(p.musik)}</span>
-              <span class="day-tag">${escapeHtml(p.jadwal)}</span>
+              <span>🎙️ ${escapeHtml(host)} · ${escapeHtml(p.jenis_musik || "-")}</span>
+              <span class="day-tag">${escapeHtml(p.jadwal || "SETIAP HARI")}</span>
             </div>
           </article>
         `;
@@ -469,56 +541,87 @@ document.addEventListener("DOMContentLoaded", () => {
       jadwalFilter = btn.dataset.jfilter;
       document.querySelectorAll("[data-jfilter]").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      renderSchedule(new Date());
+      renderPublicSchedule(new Date());
     });
   });
 
-  // === LIVE CHAT & ULASAN ===
+  // === LIVE CHAT / REQUEST LAGU (REAL API) ===
+  async function refreshPublicChats() {
+    if (!API_URL) return;
+    try {
+      const json = await apiRequest("/api/pesan/live");
+      chatList = json.status === "sukses" && Array.isArray(json.data) ? json.data : [];
+      renderChats();
+    } catch {}
+  }
+
   function renderChats() {
     const listEl = document.getElementById("chatList");
     const badgeEl = document.getElementById("chatCountBadge");
     const penyiarFeed = document.getElementById("penyiarChatFeed");
-    if (badgeEl) badgeEl.textContent = String(chats.length);
+    if (badgeEl) badgeEl.textContent = String(chatList.length);
 
-    const html = chats
-      .map(
-        (c) => `
-        <div class="feed-card">
-          <div class="feed-top">
-            <div class="feed-author">
-              <div class="avatar-circle">${escapeHtml(getInitials(c.nama))}</div>
-              <div>
-                <strong>${escapeHtml(c.nama)}</strong>
-                <small>(${escapeHtml(c.wilayah)})</small>
-              </div>
-            </div>
-            <span class="feed-time">${escapeHtml(c.waktu)} WIB</span>
-          </div>
-          <p class="feed-body">${escapeHtml(c.pesan)}</p>
-        </div>
-      `
-      )
-      .join("");
+    const html =
+      chatList.length === 0
+        ? '<div class="empty-state">Belum ada pesan masuk di database.</div>'
+        : chatList
+            .map((c) => {
+              const jam = c.created_at ? String(c.created_at).replace("T", " ").substring(11, 16) : "";
+              return `
+                <div class="feed-card">
+                  <div class="feed-top">
+                    <div class="feed-author">
+                      <div class="avatar-circle">${escapeHtml(getInitials(c.nama))}</div>
+                      <div>
+                        <strong>${escapeHtml(c.nama)}</strong>
+                        <small>(${escapeHtml(c.wilayah)})</small>
+                      </div>
+                    </div>
+                    <span class="feed-time">${escapeHtml(jam)}</span>
+                  </div>
+                  <p class="feed-body">${escapeHtml(c.pesan)}</p>
+                </div>
+              `;
+            })
+            .join("");
 
     if (listEl) listEl.innerHTML = html;
-    if (penyiarFeed) penyiarFeed.innerHTML = html || '<div class="empty-state">Belum ada pesan pendengar.</div>';
+    if (penyiarFeed) penyiarFeed.innerHTML = html;
   }
 
-  document.getElementById("chatForm").addEventListener("submit", (e) => {
+  document.getElementById("chatForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const nama = document.getElementById("chatNama").value.trim();
     const wilayah = document.getElementById("chatWilayah").value.trim();
     const pesan = document.getElementById("chatPesan").value.trim();
     if (!nama || !wilayah || !pesan) return;
 
-    const now = new Date();
-    const waktu = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    chats.unshift({ nama, wilayah, pesan, waktu });
-    saveStorage(STORAGE_KEYS.chats, chats.slice(0, 30));
-    document.getElementById("chatPesan").value = "";
-    renderChats();
-    showToast("Pesan & request berhasil dikirim ke studio!");
+    try {
+      const json = await apiRequest("/api/pesan/kirim", {
+        method: "POST",
+        body: JSON.stringify({ nama, wilayah, pesan }),
+      });
+      if (json.status === "sukses") {
+        document.getElementById("chatPesan").value = "";
+        showToast("Pesan & request berhasil tersimpan ke database studio!");
+        refreshPublicChats();
+      } else {
+        showToast(json.pesan || "Gagal mengirim pesan.");
+      }
+    } catch (err) {
+      showToast(err.message || "Gagal terhubung ke server.");
+    }
   });
+
+  // === ULASAN & RATING (REAL API) ===
+  async function refreshPublicReviews() {
+    if (!API_URL) return;
+    try {
+      const json = await apiRequest("/api/admin/ulasan");
+      reviewList = json.status === "sukses" && Array.isArray(json.data) ? json.data : [];
+      renderReviews();
+    } catch {}
+  }
 
   function renderReviews() {
     const listEl = document.getElementById("reviewList");
@@ -528,37 +631,42 @@ document.addEventListener("DOMContentLoaded", () => {
     const mobileSub = document.getElementById("mobileRatingSub");
 
     const avg =
-      reviews.length > 0
-        ? (reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / reviews.length).toFixed(1)
-        : "5.0";
+      reviewList.length > 0
+        ? (reviewList.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviewList.length).toFixed(1)
+        : "0.0";
 
     if (avgEl) avgEl.textContent = avg;
-    if (totalEl) totalEl.textContent = `${reviews.length} ulasan pendengar`;
-    if (mobileSub) mobileSub.textContent = `Nilai pengalaman mendengarkan (★ ${avg} · ${reviews.length} ulasan)`;
+    if (totalEl) totalEl.textContent = `${reviewList.length} ulasan pendengar`;
+    if (mobileSub) mobileSub.textContent = `Nilai pengalaman mendengarkan (★ ${avg} · ${reviewList.length} ulasan)`;
 
-    const html = reviews
-      .map((r) => {
-        const stars = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
-        return `
-          <div class="feed-card">
-            <div class="feed-top">
-              <div class="feed-author">
-                <div class="avatar-circle">${escapeHtml(getInitials(r.nama))}</div>
-                <div>
-                  <strong>${escapeHtml(r.nama)}</strong>
-                  <small>· ${escapeHtml(r.waktu || "Baru saja")}</small>
+    const html =
+      reviewList.length === 0
+        ? '<div class="empty-state">Belum ada ulasan di database.</div>'
+        : reviewList
+            .map((r) => {
+              const ratingNum = Math.max(1, Math.min(5, Number(r.rating || 5)));
+              const stars = "★".repeat(ratingNum) + "☆".repeat(5 - ratingNum);
+              const tgl = r.created_at ? String(r.created_at).replace("T", " ").substring(0, 16) : "";
+              return `
+                <div class="feed-card">
+                  <div class="feed-top">
+                    <div class="feed-author">
+                      <div class="avatar-circle">${escapeHtml(getInitials(r.nama_pendengar))}</div>
+                      <div>
+                        <strong>${escapeHtml(r.nama_pendengar)}</strong>
+                        <small>· ${escapeHtml(tgl)}</small>
+                      </div>
+                    </div>
+                    <span class="feed-stars">${stars}</span>
+                  </div>
+                  <p class="feed-body">"${escapeHtml(r.komentar)}"</p>
                 </div>
-              </div>
-              <span class="feed-stars">${stars}</span>
-            </div>
-            <p class="feed-body">"${escapeHtml(r.komentar)}"</p>
-          </div>
-        `;
-      })
-      .join("");
+              `;
+            })
+            .join("");
 
     if (listEl) listEl.innerHTML = html;
-    if (adminListEl) adminListEl.innerHTML = html || '<div class="empty-state">Belum ada ulasan masuk.</div>';
+    if (adminListEl) adminListEl.innerHTML = html;
   }
 
   // MODAL ULASAN
@@ -593,28 +701,39 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target === reviewModal) closeReviewModal();
   });
 
-  document.getElementById("reviewForm").addEventListener("submit", (e) => {
+  document.getElementById("reviewForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const nama = document.getElementById("reviewNama").value.trim();
+    const nama_pendengar = document.getElementById("reviewNama").value.trim();
     const komentar = document.getElementById("reviewKomentar").value.trim();
-    if (!nama || !komentar) return;
-    reviews.unshift({ nama, rating: selectedRating, komentar, waktu: "Baru saja" });
-    saveStorage(STORAGE_KEYS.reviews, reviews.slice(0, 30));
-    document.getElementById("reviewNama").value = "";
-    document.getElementById("reviewKomentar").value = "";
-    selectedRating = 5;
-    renderStars();
-    renderReviews();
-    closeReviewModal();
-    showToast("Terima kasih atas ulasan & rating Anda!");
+    if (!nama_pendengar || !komentar) return;
+
+    try {
+      const json = await apiRequest("/api/ulasan", {
+        method: "POST",
+        body: JSON.stringify({ nama_pendengar, rating: selectedRating, komentar }),
+      });
+      if (json.status === "sukses") {
+        document.getElementById("reviewNama").value = "";
+        document.getElementById("reviewKomentar").value = "";
+        selectedRating = 5;
+        renderStars();
+        closeReviewModal();
+        showToast("Ulasan & rating berhasil tersimpan ke database!");
+        refreshPublicReviews();
+      } else {
+        showToast(json.pesan || "Gagal menyimpan ulasan.");
+      }
+    } catch (err) {
+      showToast(err.message || "Gagal terhubung ke server.");
+    }
   });
 
   // =========================================================
-  // PORTAL PENYIAR MAGANG
+  // PORTAL PENYIAR MAGANG (100% REAL MYSQL API)
   // =========================================================
   let onAirTimerId = null;
   let onAirSeconds = 0;
-  let finishingScheduleId = null;
+  let finishingRiwayatId = null;
   let ajukanType = "tambah";
 
   function stopOnAirTimer() {
@@ -651,27 +770,41 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  function renderPenyiarDashboard() {
+  async function fetchPenyiarDashboard() {
     if (!session) return;
-    document.getElementById("penyiarNamaTitle").textContent = session.nama.toUpperCase();
-    document.getElementById("penyiarKampusTitle").textContent = `${(session.kampus || "KAMPUS MITRA").toUpperCase()} · Penyiar Magang`;
+    document.getElementById("penyiarNamaTitle").textContent = String(session.nama || "").toUpperCase();
+    document.getElementById("penyiarKampusTitle").textContent = `${String(session.universitas || "KAMPUS MITRA").toUpperCase()} · Penyiar Magang`;
 
-    const mySchedules = schedules.filter((s) => s.penyiar.toLowerCase() === session.nama.toLowerCase());
-    const activeList = mySchedules.filter((s) => s.status !== "Selesai" && s.status !== "Ditolak");
-    const doneList = mySchedules.filter((s) => s.status === "Selesai");
-    const currentLive = activeList.find((s) => s.status === "On Air");
+    try {
+      const [jadwalUserRes, riwayatRes, progRes] = await Promise.all([
+        apiRequest(`/api/jadwal/${session.id}`),
+        apiRequest(`/api/riwayat/${session.id}`),
+        apiRequest("/api/jadwal"),
+      ]);
 
-    // On Air Card
+      penyiarJadwalList = Array.isArray(jadwalUserRes.jadwal_terisi) ? jadwalUserRes.jadwal_terisi : [];
+      penyiarRiwayatList = Array.isArray(riwayatRes.riwayat_selesai) ? riwayatRes.riwayat_selesai : [];
+      if (Array.isArray(progRes.program)) programList = progRes.program;
+
+      renderPenyiarDashboard();
+    } catch (err) {
+      showToast(err.message || "Gagal memuat data penyiar dari server.");
+    }
+  }
+
+  function renderPenyiarDashboard() {
+    const activeList = penyiarJadwalList.filter((s) => s.status_kehadiran !== "Selesai");
+    const currentLive = activeList.find((s) => s.status_kehadiran === "On Air");
+
     const onAirCard = document.getElementById("penyiarOnAirCard");
     const finishBtn = document.getElementById("penyiarFinishActiveBtn");
     if (currentLive) {
-      const prog = PROGRAMS.find((p) => p.id === currentLive.programId);
       onAirCard.classList.add("is-live");
       document.getElementById("penyiarOnAirBadge").textContent = "SEDANG ON AIR";
-      document.getElementById("penyiarOnAirShow").textContent = prog ? prog.nama : "Program Siaran";
-      document.getElementById("penyiarOnAirSub").textContent = `🕒 ${prog?.waktu || "-"} WIB · Live Chat Pendengar terbuka!`;
+      document.getElementById("penyiarOnAirShow").textContent = currentLive.nama_acara || "Program Siaran";
+      document.getElementById("penyiarOnAirSub").textContent = `🕒 ${currentLive.waktu || "-"} WIB · Live Chat Pendengar aktif`;
       finishBtn.hidden = false;
-      finishBtn.onclick = () => openNaskahModal(currentLive.id);
+      finishBtn.onclick = () => openNaskahModal(currentLive);
       startOnAirTimer();
     } else {
       onAirCard.classList.remove("is-live");
@@ -682,186 +815,211 @@ document.addEventListener("DOMContentLoaded", () => {
       stopOnAirTimer();
     }
 
-    // Jadwal Aktif
     const jadwalEl = document.getElementById("penyiarJadwalList");
     if (activeList.length === 0) {
-      jadwalEl.innerHTML = '<div class="empty-state">Belum ada jadwal aktif. Gunakan tab "+ Ajukan Jadwal" untuk menambah jadwal!</div>';
+      jadwalEl.innerHTML = '<div class="empty-state">Belum ada jadwal aktif di database.</div>';
     } else {
       jadwalEl.innerHTML = activeList
         .map((s) => {
-          const prog = PROGRAMS.find((p) => p.id === s.programId);
-          const statusClass = s.status === "On Air" ? "onair" : s.status === "Pending" ? "pending" : "proses";
-          const btnLabel =
-            s.status === "On Air"
-              ? "Akhiri Sesi ✅"
-              : s.status === "Pending"
-                ? "Pending ⏳"
-                : "Mulai On Air 🎙️";
+          const status = s.status_kehadiran || "Proses";
+          const statusClass = status === "On Air" ? "onair" : status === "Pending" ? "pending" : "proses";
+          const btnLabel = status === "On Air" ? "Akhiri Sesi ✅" : status === "Pending" ? "Pending ⏳" : "Mulai On Air 🎙️";
           return `
-            <article class="prog-card ${s.status === "On Air" ? "active-now" : ""}">
+            <article class="prog-card ${status === "On Air" ? "active-now" : ""}">
               <div class="prog-top">
-                <div class="prog-name">${escapeHtml(prog?.nama || "Program")}</div>
-                <button type="button" class="status-action-btn ${statusClass}" data-toggle-status="${s.id}">
+                <div class="prog-name">${escapeHtml(s.nama_acara)}</div>
+                <button type="button" class="status-action-btn ${statusClass}" data-toggle-riwayat="${s.id}">
                   ${btnLabel}
                 </button>
               </div>
               <div class="prog-footer">
-                <span>🗓️ ${escapeHtml(s.tanggal)} · 🕒 ${escapeHtml(prog?.waktu || "-")}</span>
-                <span class="day-tag">${escapeHtml(s.status)}</span>
+                <span>🗓️ ${escapeHtml(s.tanggal)} · 🕒 ${escapeHtml(s.waktu)}</span>
+                <span class="day-tag">${escapeHtml(status)}</span>
               </div>
             </article>
           `;
         })
         .join("");
 
-      jadwalEl.querySelectorAll("[data-toggle-status]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = Number(btn.dataset.toggleStatus);
-          const item = schedules.find((x) => x.id === id);
+      jadwalEl.querySelectorAll("[data-toggle-riwayat]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = Number(btn.dataset.toggleRiwayat);
+          const item = activeList.find((x) => Number(x.id) === id);
           if (!item) return;
-          if (item.status === "Pending") {
+          if (item.status_kehadiran === "Pending") {
             showToast("Jadwal ini masih Pending menunggu persetujuan Admin.");
             return;
           }
-          if (item.status === "On Air") {
-            openNaskahModal(id);
+          if (item.status_kehadiran === "On Air") {
+            openNaskahModal(item);
             return;
           }
-          // Set semua sesi On Air lain milik penyiar ini ke Proses/Selesai
-          schedules.forEach((x) => {
-            if (x.penyiar.toLowerCase() === session.nama.toLowerCase() && x.status === "On Air") {
-              x.status = "Proses";
+          try {
+            const json = await apiRequest("/api/update-status", {
+              method: "POST",
+              body: JSON.stringify({
+                riwayat_id: item.id,
+                status_kehadiran: "On Air",
+                pengguna_id: session.id,
+              }),
+            });
+            if (json.status === "sukses") {
+              showToast("Status berhasil diubah menjadi ON AIR di database!");
+              fetchPenyiarDashboard();
+              refreshPublicSchedule();
+            } else {
+              showToast(json.pesan || "Gagal mengubah status.");
             }
-          });
-          item.status = "On Air";
-          saveStorage(STORAGE_KEYS.schedules, schedules);
-          showToast("Status diubah menjadi ON AIR! Timer siaran dimulai.");
-          renderPenyiarDashboard();
-          updateClockAndBroadcast();
+          } catch (err) {
+            showToast(err.message || "Gagal update status.");
+          }
         });
       });
     }
 
-    // Riwayat Selesai
     const riwayatEl = document.getElementById("penyiarRiwayatList");
-    if (doneList.length === 0) {
-      riwayatEl.innerHTML = '<div class="empty-state">Belum ada riwayat siaran selesai.</div>';
+    if (penyiarRiwayatList.length === 0) {
+      riwayatEl.innerHTML = '<div class="empty-state">Belum ada riwayat siaran selesai di database.</div>';
     } else {
-      riwayatEl.innerHTML = doneList
+      riwayatEl.innerHTML = penyiarRiwayatList
         .map((s) => {
-          const prog = PROGRAMS.find((p) => p.id === s.programId);
+          const fileLink = s.file_laporan
+            ? `<a href="${API_URL}/uploads/${encodeURIComponent(s.file_laporan)}" target="_blank" rel="noopener" style="color: var(--emerald); font-size:12px; font-weight:700; display:inline-block; margin-top:6px;">📄 Buka Naskah (${escapeHtml(s.file_laporan)})</a>`
+            : "";
           return `
             <div class="feed-card">
               <div class="feed-top">
-                <strong>📻 ${escapeHtml(prog?.nama || "Program")}</strong>
+                <strong>📻 ${escapeHtml(s.nama_acara)}</strong>
                 <span class="status-action-btn selesai">Selesai ✅</span>
               </div>
-              <p class="feed-body">🗓️ ${escapeHtml(s.tanggal)} · 🕒 ${escapeHtml(prog?.waktu || "-")}<br/>📝 ${escapeHtml(s.catatan || "-")}</p>
-              <small style="color: var(--emerald); display:block; margin-top:6px;">📄 Naskah: ${escapeHtml(s.naskah || "naskah_siaran.pdf")}</small>
+              <p class="feed-body">🗓️ ${escapeHtml(s.tanggal)} · 🕒 ${escapeHtml(s.waktu)}<br/>📝 ${escapeHtml(s.catatan_penyiar || "-")}</p>
+              ${fileLink}
             </div>
           `;
         })
         .join("");
     }
 
-    // Populate Form Ajukan
     const progSelect = document.getElementById("ajukanProgram");
-    if (progSelect && progSelect.options.length === 0) {
-      progSelect.innerHTML = PROGRAMS.map((p) => `<option value="${p.id}">${escapeHtml(p.nama)} (${p.waktu})</option>`).join("");
+    if (progSelect) {
+      progSelect.innerHTML = programList
+        .map((p) => `<option value="${p.id}">${escapeHtml(p.program_siaran)} (${escapeHtml(p.waktu)})</option>`)
+        .join("");
     }
     const tglInput = document.getElementById("ajukanTanggal");
     if (tglInput && !tglInput.value) tglInput.value = todayStr;
 
     const lamaSelect = document.getElementById("ajukanJadwalLama");
     if (lamaSelect) {
-      const eligible = activeList.filter((s) => s.status !== "Pending");
+      const eligible = activeList.filter((s) => s.status_kehadiran !== "Pending");
       lamaSelect.innerHTML =
         eligible.length > 0
           ? eligible
-              .map((s) => {
-                const prog = PROGRAMS.find((p) => p.id === s.programId);
-                return `<option value="${s.id}">${escapeHtml(prog?.nama || "Program")} (${s.tanggal})</option>`;
-              })
+              .map((s) => `<option value="${s.jadwal_id_master || s.jadwal_id}">${escapeHtml(s.nama_acara)} (${escapeHtml(s.tanggal)})</option>`)
               .join("")
           : '<option value="">Tidak ada jadwal aktif untuk diganti</option>';
     }
   }
 
-  // Modal Upload Naskah
+  // Modal Upload Naskah (Base64 ke /api/submit-laporan-naskah-saja)
   const naskahModal = document.getElementById("naskahModal");
-  function openNaskahModal(scheduleId) {
-    finishingScheduleId = scheduleId;
-    const item = schedules.find((s) => s.id === scheduleId);
-    const prog = PROGRAMS.find((p) => p.id === item?.programId);
-    document.getElementById("naskahShowLabel").textContent = `Acara: ${prog?.nama || "Siaran"}`;
+  function openNaskahModal(item) {
+    finishingRiwayatId = item.id;
+    document.getElementById("naskahShowLabel").textContent = `Acara: ${item.nama_acara || "Siaran"}`;
     naskahModal.hidden = false;
   }
   const closeNaskahModal = () => (naskahModal.hidden = true);
   document.getElementById("closeNaskahBtn")?.addEventListener("click", closeNaskahModal);
   document.getElementById("closeNaskahX")?.addEventListener("click", closeNaskahModal);
 
-  document.getElementById("naskahForm")?.addEventListener("submit", (e) => {
+  document.getElementById("naskahForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const item = schedules.find((s) => s.id === finishingScheduleId);
-    if (!item) return;
     const fileInput = document.getElementById("naskahFileInput");
-    const fileName = fileInput.files?.[0]?.name || `naskah_${Date.now()}.pdf`;
-    const catatan = document.getElementById("naskahCatatan").value.trim();
-    item.status = "Selesai";
-    item.naskah = fileName;
-    if (catatan) item.catatan = catatan;
-    saveStorage(STORAGE_KEYS.schedules, schedules);
-    fileInput.value = "";
-    document.getElementById("naskahCatatan").value = "";
-    closeNaskahModal();
-    stopOnAirTimer();
-    showToast("Siaran selesai & naskah berhasil diarsipkan!");
-    renderPenyiarDashboard();
-    updateClockAndBroadcast();
-  });
-
-  // Form Pengajuan Tambah / Ganti Jadwal Penyiar
-  document.getElementById("penyiarAjukanForm")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!session) return;
-    const catatan = document.getElementById("ajukanCatatan").value.trim();
-    if (!catatan) return;
-
-    if (ajukanType === "tambah") {
-      const tanggal = document.getElementById("ajukanTanggal").value || todayStr;
-      const programId = Number(document.getElementById("ajukanProgram").value);
-      schedules.unshift({
-        id: Date.now(),
-        penyiar: session.nama,
-        kampus: session.kampus || "Kampus Mitra",
-        programId,
-        tanggal,
-        status: "Pending",
-        catatan: `[PENGAJUAN TAMBAH JADWAL] ${catatan}`,
-        naskah: "",
-      });
-      showToast("Pengajuan jadwal baru terkirim! Masuk antrean Approval Admin.");
-    } else {
-      const lamaId = Number(document.getElementById("ajukanJadwalLama").value);
-      const item = schedules.find((s) => s.id === lamaId);
-      if (!item) {
-        showToast("Tidak ada jadwal aktif yang bisa diajukan ganti.");
-        return;
-      }
-      item.status = "Pending";
-      item.catatan = `[PENGAJUAN GANTI JADWAL] Alasan: ${catatan}`;
-      showToast("Pengajuan ganti jadwal terkirim ke Admin!");
+    const file = fileInput.files?.[0];
+    if (!file) {
+      showToast("Pilih file naskah siaran (PDF/DOC) terlebih dahulu!");
+      return;
     }
 
-    saveStorage(STORAGE_KEYS.schedules, schedules);
-    document.getElementById("ajukanCatatan").value = "";
-    renderPenyiarDashboard();
+    try {
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const json = await apiRequest("/api/submit-laporan-naskah-saja", {
+        method: "POST",
+        body: JSON.stringify({
+          riwayat_id: String(finishingRiwayatId),
+          naskah_nama: file.name,
+          naskah_data: base64,
+        }),
+      });
+
+      if (json.status === "sukses") {
+        fileInput.value = "";
+        closeNaskahModal();
+        stopOnAirTimer();
+        showToast("Laporan naskah berhasil diunggah ke server & database!");
+        fetchPenyiarDashboard();
+        refreshPublicSchedule();
+      } else {
+        showToast(json.pesan || "Gagal menyimpan laporan.");
+      }
+    } catch (err) {
+      showToast(err.message || "Gagal mengunggah naskah.");
+    }
   });
 
-  // Tombol Live Chat & Kalender di Portal Penyiar
+  // Pengajuan Jadwal Baru / Ganti Jadwal (Real API)
+  document.getElementById("penyiarAjukanForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!session) return;
+    const catatan_penyiar = document.getElementById("ajukanCatatan").value.trim();
+    if (!catatan_penyiar) return;
+
+    try {
+      if (ajukanType === "tambah") {
+        const tanggal_siaran = document.getElementById("ajukanTanggal").value || todayStr;
+        const program_siaran_id = Number(document.getElementById("ajukanProgram").value);
+        const json = await apiRequest("/api/tambah-jadwal-mobile", {
+          method: "POST",
+          body: JSON.stringify({
+            pengguna_id: session.id,
+            tanggal_siaran,
+            program_siaran_id,
+            catatan_penyiar,
+          }),
+        });
+        showToast(json.pesan || "Pengajuan jadwal terkirim ke Admin!");
+      } else {
+        const jadwal_lama_id = Number(document.getElementById("ajukanJadwalLama").value);
+        if (!jadwal_lama_id) {
+          showToast("Pilih jadwal aktif yang ingin diganti.");
+          return;
+        }
+        const json = await apiRequest("/api/ganti-jadwal-mobile", {
+          method: "POST",
+          body: JSON.stringify({
+            pengguna_id: session.id,
+            jadwal_lama_id,
+            catatan_penyiar,
+          }),
+        });
+        showToast(json.pesan || "Pengajuan ganti jadwal terkirim ke Admin!");
+      }
+      document.getElementById("ajukanCatatan").value = "";
+      fetchPenyiarDashboard();
+    } catch (err) {
+      showToast(err.message || "Gagal mengirim pengajuan.");
+    }
+  });
+
   const penyiarChatModal = document.getElementById("penyiarChatModal");
   document.getElementById("penyiarOpenChatBtn")?.addEventListener("click", () => {
-    renderChats();
+    refreshPublicChats();
     penyiarChatModal.hidden = false;
   });
   document.getElementById("closePenyiarChatX")?.addEventListener("click", () => (penyiarChatModal.hidden = true));
@@ -875,7 +1033,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // =========================================================
-  // PANEL ADMINISTRATOR
+  // PANEL ADMINISTRATOR (100% REAL MYSQL API)
   // =========================================================
   document.querySelectorAll("[data-atab]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -885,100 +1043,82 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  function getAllPenyiarNames() {
-    const map = new Map();
-    DEMO_PENYIAR.forEach((p) => map.set(p.nama.toLowerCase(), { ...p }));
-    schedules.forEach((s) => {
-      if (!map.has(s.penyiar.toLowerCase())) {
-        map.set(s.penyiar.toLowerCase(), { nama: s.penyiar, kampus: s.kampus || "Kampus Mitra" });
-      }
-    });
-    return Array.from(map.values());
+  async function fetchAdminDashboard() {
+    try {
+      const [ulasanRes, statRes, progRes, globalRes, pengajuanRes] = await Promise.all([
+        apiRequest("/api/admin/ulasan"),
+        apiRequest("/api/admin/penyiar-statistik"),
+        apiRequest("/api/jadwal"),
+        apiRequest("/api/jadwal-global"),
+        apiRequest("/api/admin/pengajuan-list"),
+      ]);
+
+      reviewList = Array.isArray(ulasanRes.data) ? ulasanRes.data : [];
+      adminPenyiarStats = Array.isArray(statRes.data) ? statRes.data : [];
+      programList = Array.isArray(progRes.program) ? progRes.program : [];
+      jadwalGlobalList = Array.isArray(globalRes.data) ? globalRes.data : [];
+      adminPengajuanList = Array.isArray(pengajuanRes.data) ? pengajuanRes.data : [];
+
+      renderAdminDashboard();
+    } catch (err) {
+      showToast(err.message || "Gagal memuat data Admin dari database.");
+    }
   }
 
   function renderAdminDashboard() {
-    const pendingList = schedules.filter((s) => s.status === "Pending");
-    const penyiarAll = getAllPenyiarNames();
     const avg =
-      reviews.length > 0
-        ? (reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / reviews.length).toFixed(1)
-        : "5.0";
+      reviewList.length > 0
+        ? (reviewList.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviewList.length).toFixed(1)
+        : "0.0";
 
     document.getElementById("adminStatRating").textContent = `${avg} / 5`;
-    document.getElementById("adminStatUlasan").textContent = String(reviews.length);
-    document.getElementById("adminStatPending").textContent = String(pendingList.length);
-    document.getElementById("adminStatPenyiar").textContent = String(penyiarAll.length);
+    document.getElementById("adminStatUlasan").textContent = String(reviewList.length);
+    document.getElementById("adminStatPending").textContent = String(adminPengajuanList.length);
+    document.getElementById("adminStatPenyiar").textContent = String(adminPenyiarStats.length);
 
     // 1. Pengajuan Pending
     const pengajuanEl = document.getElementById("adminPengajuanList");
-    if (pendingList.length === 0) {
+    if (adminPengajuanList.length === 0) {
       pengajuanEl.innerHTML = '<div class="empty-state">Tidak ada pengajuan jadwal pending saat ini. ✅</div>';
     } else {
-      pengajuanEl.innerHTML = pendingList
-        .map((s) => {
-          const prog = PROGRAMS.find((p) => p.id === s.programId);
-          return `
-            <div class="feed-card">
-              <div class="feed-top">
-                <strong>🎙️ ${escapeHtml(s.penyiar)}</strong>
-                <span class="time-pill">📅 ${escapeHtml(s.tanggal)}</span>
-              </div>
-              <p class="feed-body">📻 ${escapeHtml(prog?.nama || "Program")} (${escapeHtml(prog?.waktu || "-")})<br/>📝 "${escapeHtml(s.catatan)}"</p>
-              <div class="approval-actions">
-                <button type="button" class="btn-approve" data-approve="${s.id}">Setujui ✓</button>
-                <button type="button" class="btn-reject" data-reject="${s.id}">Tolak ✕</button>
-              </div>
+      pengajuanEl.innerHTML = adminPengajuanList
+        .map(
+          (item) => `
+          <div class="feed-card">
+            <div class="feed-top">
+              <strong>🎙️ ${escapeHtml(item.nama_penyiar)}</strong>
+              <span class="time-pill">📅 ${escapeHtml(item.tanggal)}</span>
             </div>
-          `;
-        })
+            <p class="feed-body">📻 ${escapeHtml(item.nama_acara)} (${escapeHtml(item.waktu)})<br/>📝 "${escapeHtml(item.catatan_penyiar)}"</p>
+            <div class="approval-actions">
+              <button type="button" class="btn-approve" data-approve-j="${item.jadwal_id}" data-approve-r="${item.riwayat_id}">Setujui ✓</button>
+              <button type="button" class="btn-reject" data-reject-j="${item.jadwal_id}" data-reject-r="${item.riwayat_id}">Tolak ✕</button>
+            </div>
+          </div>
+        `
+        )
         .join("");
 
-      pengajuanEl.querySelectorAll("[data-approve]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = Number(btn.dataset.approve);
-          const item = schedules.find((x) => x.id === id);
-          if (!item) return;
-          if ((item.catatan || "").includes("[PENGAJUAN GANTI JADWAL]")) {
-            schedules = schedules.filter((x) => x.id !== id);
-            showToast("Pengajuan ganti jadwal disetujui. Jadwal lama dihapus.");
-          } else {
-            item.status = "Proses";
-            showToast("Pengajuan jadwal baru disetujui!");
-          }
-          saveStorage(STORAGE_KEYS.schedules, schedules);
-          renderAdminDashboard();
-          updateClockAndBroadcast();
-        });
+      pengajuanEl.querySelectorAll("[data-approve-j]").forEach((btn) => {
+        btn.addEventListener("click", () => prosesPengajuan(Number(btn.dataset.approveJ), Number(btn.dataset.approveR), "Setuju"));
       });
-
-      pengajuanEl.querySelectorAll("[data-reject]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = Number(btn.dataset.reject);
-          const item = schedules.find((x) => x.id === id);
-          if (!item) return;
-          if ((item.catatan || "").includes("[PENGAJUAN GANTI JADWAL]")) {
-            item.status = "Proses";
-            showToast("Pengajuan ganti jadwal ditolak. Penyiar tetap siaran.");
-          } else {
-            item.status = "Ditolak";
-            showToast("Pengajuan jadwal baru ditolak.");
-          }
-          saveStorage(STORAGE_KEYS.schedules, schedules);
-          renderAdminDashboard();
-        });
+      pengajuanEl.querySelectorAll("[data-reject-j]").forEach((btn) => {
+        btn.addEventListener("click", () => prosesPengajuan(Number(btn.dataset.rejectJ), Number(btn.dataset.rejectR), "Tolak"));
       });
     }
 
-    // 2. Form Tetapkan Jadwal
+    // 2. Select Penyiar & Program (100% dari MySQL)
     const selPenyiar = document.getElementById("adminSelectPenyiar");
     if (selPenyiar) {
-      selPenyiar.innerHTML = penyiarAll
-        .map((p) => `<option value="${escapeHtml(p.nama)}">${escapeHtml(p.nama)} (${escapeHtml(p.kampus)})</option>`)
+      selPenyiar.innerHTML = adminPenyiarStats
+        .map((p) => `<option value="${p.id}">${escapeHtml(p.nama)} (${escapeHtml(p.universitas || "Kampus Mitra")})</option>`)
         .join("");
     }
     const selProg = document.getElementById("adminSelectProgram");
-    if (selProg && selProg.options.length === 0) {
-      selProg.innerHTML = PROGRAMS.map((p) => `<option value="${p.id}">${escapeHtml(p.nama)} (${p.waktu})</option>`).join("");
+    if (selProg) {
+      selProg.innerHTML = programList
+        .map((p) => `<option value="${p.id}">${escapeHtml(p.program_siaran)} (${escapeHtml(p.waktu)})</option>`)
+        .join("");
     }
     const adminTgl = document.getElementById("adminTanggal");
     if (adminTgl && !adminTgl.value) adminTgl.value = todayStr;
@@ -994,100 +1134,115 @@ document.addEventListener("DOMContentLoaded", () => {
     renderReviews();
   }
 
+  async function prosesPengajuan(jadwal_id, riwayat_id, aksi) {
+    try {
+      const json = await apiRequest("/api/admin/proses-pengajuan", {
+        method: "POST",
+        body: JSON.stringify({ jadwal_id, riwayat_id, aksi }),
+      });
+      showToast(json.pesan || `Pengajuan di-${aksi}.`);
+      fetchAdminDashboard();
+    } catch (err) {
+      showToast(err.message || "Gagal memproses pengajuan.");
+    }
+  }
+
   function renderAdminPenyiarList() {
     const q = (document.getElementById("adminSearchPenyiar")?.value || "").toLowerCase();
-    const list = getAllPenyiarNames()
-      .map((p) => ({
-        ...p,
-        totalSelesai: schedules.filter((s) => s.penyiar.toLowerCase() === p.nama.toLowerCase() && s.status === "Selesai").length,
-      }))
-      .filter((p) => p.nama.toLowerCase().includes(q) || p.kampus.toLowerCase().includes(q))
-      .sort((a, b) => a.totalSelesai - b.totalSelesai);
+    const list = adminPenyiarStats.filter(
+      (p) =>
+        String(p.nama || "").toLowerCase().includes(q) ||
+        String(p.universitas || "").toLowerCase().includes(q)
+    );
 
     const el = document.getElementById("adminPenyiarList");
+    if (list.length === 0) {
+      el.innerHTML = '<div class="empty-state">Tidak ada data penyiar dari database.</div>';
+      return;
+    }
+
     el.innerHTML = list
-      .map(
-        (p) => `
-        <div class="feed-card">
-          <div class="feed-top">
-            <div class="feed-author">
-              <div class="avatar-circle">${escapeHtml(getInitials(p.nama))}</div>
-              <div>
-                <strong>${escapeHtml(p.nama)}</strong>
-                <small>${escapeHtml(p.kampus)}</small>
+      .map((p) => {
+        const total = Number(p.total_siaran_selesai || 0);
+        return `
+          <div class="feed-card">
+            <div class="feed-top">
+              <div class="feed-author">
+                <div class="avatar-circle">${escapeHtml(getInitials(p.nama))}</div>
+                <div>
+                  <strong>${escapeHtml(p.nama)}</strong>
+                  <small>${escapeHtml(p.universitas || "Kampus Mitra")}</small>
+                </div>
               </div>
+              <span class="status-action-btn ${total > 0 ? "selesai" : "pending"}">
+                ${total > 0 ? `Aktif · ${total} Sesi` : "Belum Siaran"}
+              </span>
             </div>
-            <span class="status-action-btn ${p.totalSelesai > 0 ? "selesai" : "pending"}">
-              ${p.totalSelesai > 0 ? `Aktif · ${p.totalSelesai} Sesi` : "Belum Siaran"}
-            </span>
           </div>
-        </div>
-      `
-      )
+        `;
+      })
       .join("");
   }
 
   function renderAdminKalender(targetDate) {
     const el = document.getElementById("adminKalenderList");
-    el.innerHTML = PROGRAMS.map((p) => {
-      const found = schedules.find(
-        (s) => s.tanggal === targetDate && s.programId === p.id && s.status !== "Pending" && s.status !== "Ditolak"
-      );
-      const status = found ? found.status : "Kosong";
-      return `
-        <article class="prog-card ${found ? "active-now" : ""}">
-          <div class="prog-top">
-            <div class="prog-name">${escapeHtml(p.nama)}</div>
-            <span class="time-pill">${escapeHtml(p.waktu)}</span>
-          </div>
-          <div class="prog-footer">
-            <span>🎙️ ${escapeHtml(found ? found.penyiar : "Belum Ditugaskan")}</span>
-            <span class="day-tag">${escapeHtml(status)}</span>
-          </div>
-        </article>
-      `;
-    }).join("");
+    el.innerHTML = programList
+      .map((p) => {
+        const found = jadwalGlobalList.find((g) => {
+          const tgl = g.tanggal ? String(g.tanggal).split("T")[0] : "";
+          return (
+            tgl === targetDate &&
+            String(g.nama_acara || "").toLowerCase().trim() === String(p.program_siaran || "").toLowerCase().trim()
+          );
+        });
+        return `
+          <article class="prog-card ${found ? "active-now" : ""}">
+            <div class="prog-top">
+              <div class="prog-name">${escapeHtml(p.program_siaran)}</div>
+              <span class="time-pill">${escapeHtml(p.waktu)}</span>
+            </div>
+            <div class="prog-footer">
+              <span>🎙️ ${escapeHtml(found ? found.nama_penyiar : "Belum Ditugaskan")}</span>
+              <span class="day-tag">${escapeHtml(found ? found.status : "Kosong")}</span>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
   }
 
   document.getElementById("adminSearchPenyiar")?.addEventListener("input", renderAdminPenyiarList);
   document.getElementById("adminFilterTanggal")?.addEventListener("change", (e) => renderAdminKalender(e.target.value));
 
-  document.getElementById("adminTetapkanForm")?.addEventListener("submit", (e) => {
+  document.getElementById("adminTetapkanForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const penyiarNama = document.getElementById("adminSelectPenyiar").value;
-    const tanggal = document.getElementById("adminTanggal").value;
-    const programId = Number(document.getElementById("adminSelectProgram").value);
-    const pObj = getAllPenyiarNames().find((p) => p.nama === penyiarNama);
+    const pengguna_id = Number(document.getElementById("adminSelectPenyiar").value);
+    const tanggal_siaran = document.getElementById("adminTanggal").value;
+    const program_siaran_id = Number(document.getElementById("adminSelectProgram").value);
+    if (!pengguna_id || !tanggal_siaran || !program_siaran_id) return;
 
-    const bentrok = schedules.find(
-      (s) => s.tanggal === tanggal && s.programId === programId && s.status !== "Ditolak" && s.status !== "Pending"
-    );
-    if (bentrok) {
-      showToast(`Slot sudah diisi oleh ${bentrok.penyiar} pada tanggal tersebut!`);
-      return;
+    try {
+      const json = await apiRequest("/api/admin/tambah-jadwal", {
+        method: "POST",
+        body: JSON.stringify({ pengguna_id, tanggal_siaran, program_siaran_id }),
+      });
+      showToast(json.pesan || "Jadwal berhasil ditetapkan!");
+      if (json.status === "sukses") fetchAdminDashboard();
+    } catch (err) {
+      showToast(err.message || "Gagal menetapkan jadwal.");
     }
-
-    schedules.unshift({
-      id: Date.now(),
-      penyiar: penyiarNama,
-      kampus: pObj?.kampus || "Kampus Mitra",
-      programId,
-      tanggal,
-      status: "Proses",
-      catatan: "Ditetapkan oleh Admin",
-      naskah: "",
-    });
-    saveStorage(STORAGE_KEYS.schedules, schedules);
-    showToast(`Jadwal berhasil ditetapkan untuk ${penyiarNama}!`);
-    renderAdminDashboard();
-    updateClockAndBroadcast();
   });
 
-  // INIT
+  // === INIT ===
+  function refreshAllPublicData() {
+    refreshPublicSchedule();
+    refreshPublicChats();
+    refreshPublicReviews();
+  }
+
   syncPlayerUI();
-  updateClockAndBroadcast();
-  renderChats();
-  renderReviews();
   switchAppView("public");
-  setInterval(updateClockAndBroadcast, 30000);
+  refreshAllPublicData();
+  setInterval(refreshPublicSchedule, 30000);
+  setInterval(refreshPublicChats, 5000);
 });
