@@ -1,4 +1,4 @@
-const CACHE_NAME = "jbradio-portfolio-pwa-v3";
+const CACHE_NAME = "jbradio-pwa-v4";
 const STATIC_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./jbradio-logo.png", "./app-icon.png"];
 
 self.addEventListener("install", (event) => {
@@ -19,19 +19,21 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+  // Jangan pernah cache request API atau live audio stream
   if (
     event.request.method !== "GET" ||
-    url.pathname.includes("/api/") ||
-    url.hostname.includes("vercel.app") ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/uploads/") ||
     url.hostname.includes("jogjabelajar.org")
   ) {
     return;
   }
 
+  // Network-first agar selalu dapat versi terbaru otomatis saat online
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        if (res && res.status === 200) {
+        if (res && res.status === 200 && res.type === "basic") {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
         }
