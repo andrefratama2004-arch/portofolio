@@ -4,6 +4,7 @@
    ===================================================== */
 
 const STREAM_URL = "https://live.jbradio.jogjabelajar.org/stream";
+const DEFAULT_CLOUD_API = "https://radio-node-self.vercel.app";
 const STORAGE_KEYS = {
   apiBase: "jbradio_api_base_url",
   session: "jbradio_user_session",
@@ -42,7 +43,7 @@ function resolveInitialApiBase() {
     return `http://${host}:3000`;
   }
 
-  return "";
+  return DEFAULT_CLOUD_API;
 }
 
 let API_URL = resolveInitialApiBase();
