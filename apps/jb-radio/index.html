@@ -10,13 +10,18 @@
     content="Streaming Live Jogja Belajar Radio (Balai Tekkomdik DIY) — Jadwal siaran real-time, sapa & request lagu, portal penyiar, dan panel admin."
   />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="app-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JB Radio" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=12" />
 </head>
 <body>
   <!-- TOP APP BAR -->
@@ -121,6 +126,25 @@
             />
             <span class="vol-val" id="volumeLabel">90%</span>
           </div>
+        </div>
+
+        <!-- BANNER INSTALL APLIKASI (PWA — Seperti Download APK di HP) -->
+        <div class="install-app-card" id="installAppCard">
+          <div class="install-app-left">
+            <img src="app-icon.png" alt="JB Radio" class="install-app-icon" />
+            <div>
+              <strong>Install Aplikasi JB Radio</strong>
+              <span>Pasang di layar HP agar akses lebih cepat</span>
+            </div>
+          </div>
+          <button type="button" class="install-app-btn" id="installAppBtn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Install</span>
+          </button>
         </div>
 
         <!-- MOBILE QUICK SHORTCUTS -->
@@ -641,6 +665,6 @@
   <!-- TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

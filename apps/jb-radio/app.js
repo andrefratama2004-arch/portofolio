@@ -1386,6 +1386,59 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // === PWA INSTALL & SERVICE WORKER ===
+  const installCard = document.getElementById("installAppCard");
+  const installBtn = document.getElementById("installAppBtn");
+  let deferredInstallPrompt = null;
+
+  const isStandalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+
+  if (isStandalone && installCard) {
+    installCard.hidden = true;
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installCard && !isStandalone) installCard.hidden = false;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    if (installCard) installCard.hidden = true;
+    showToast("Aplikasi JB Radio berhasil terpasang di perangkat Anda!");
+  });
+
+  installBtn?.addEventListener("click", async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice && choice.outcome === "accepted") {
+        showToast("Memasang aplikasi JB Radio...");
+      }
+      return;
+    }
+
+    const ua = navigator.userAgent || "";
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    if (isIOS) {
+      window.alert(
+        "Cara Install JB Radio di iPhone/iPad:\n\n1. Ketuk tombol Share (ikon kotak panah ke atas) di bawah Safari.\n2. Pilih 'Add to Home Screen' (Tambahkan ke Layar Utama).\n3. Ketuk 'Add'."
+      );
+    } else {
+      window.alert(
+        "Cara Install JB Radio:\n\n1. Ketuk menu titik tiga (⋮) di pojok kanan atas browser.\n2. Pilih 'Install app' atau 'Tambahkan ke layar utama'.\n3. Ketuk 'Install'."
+      );
+    }
+  });
+
   // === INIT ===
   function refreshAllPublicData() {
     refreshPublicSchedule();
