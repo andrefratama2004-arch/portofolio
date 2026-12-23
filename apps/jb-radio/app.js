@@ -193,11 +193,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (viewName === "public") {
       portalActionLabel.textContent = session
         ? session.role === "admin"
-          ? "Panel Admin"
-          : "Portal Saya"
-        : "Portal Penyiar";
+          ? "Admin"
+          : "Portal"
+        : "Portal";
     } else {
-      portalActionLabel.textContent = "Beranda Live";
+      portalActionLabel.textContent = "Live";
     }
 
     if (viewName === "penyiar") fetchPenyiarDashboard();
@@ -227,7 +227,7 @@ document.addEventListener("DOMContentLoaded", () => {
   togglePassBtn?.addEventListener("click", () => {
     const isPass = loginPasswordInput.type === "password";
     loginPasswordInput.type = isPass ? "text" : "password";
-    togglePassBtn.textContent = isPass ? "🙈" : "👁️";
+    togglePassBtn.style.color = isPass ? "var(--text)" : "var(--subtle)";
   });
 
   document.getElementById("portalLoginForm")?.addEventListener("submit", async (e) => {
@@ -305,7 +305,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const miniIconPlay = document.getElementById("miniIconPlay");
   const miniIconPause = document.getElementById("miniIconPause");
   const vinylDisc = document.getElementById("vinylDisc");
-  const ambientGlow = document.getElementById("ambientGlow");
   const equalizer = document.getElementById("equalizer");
   const iconPlay = document.getElementById("iconPlay");
   const iconPause = document.getElementById("iconPause");
@@ -322,7 +321,6 @@ document.addEventListener("DOMContentLoaded", () => {
     iconPause.hidden = !isPlaying || isBuffering;
     iconLoading.hidden = !isBuffering;
     vinylDisc.classList.toggle("spinning", isPlaying);
-    ambientGlow.classList.toggle("playing", isPlaying);
     equalizer.classList.toggle("active", isPlaying);
 
     if (miniIconPlay && miniIconPause) {
@@ -773,8 +771,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function fetchPenyiarDashboard() {
     if (!session) return;
-    document.getElementById("penyiarNamaTitle").textContent = String(session.nama || "").toUpperCase();
-    document.getElementById("penyiarKampusTitle").textContent = `${String(session.universitas || "KAMPUS MITRA").toUpperCase()} · Penyiar Magang`;
+    const cleanName = String(session.nama || "Penyiar").trim();
+    const cleanCampus = String(session.universitas || "Kampus Mitra").replace(/[\r\n]+/g, " ").trim();
+    document.getElementById("penyiarNamaTitle").textContent = cleanName;
+    document.getElementById("penyiarKampusTitle").textContent = `${cleanCampus} · Penyiar`;
+    const avatarEl = document.getElementById("penyiarAvatar");
+    if (avatarEl) avatarEl.textContent = getInitials(cleanName);
 
     try {
       const [jadwalUserRes, riwayatRes, progRes] = await Promise.all([
@@ -788,43 +790,55 @@ document.addEventListener("DOMContentLoaded", () => {
       if (Array.isArray(progRes.program)) programList = progRes.program;
 
       renderPenyiarDashboard();
+      refreshPublicChats();
     } catch (err) {
       showToast(err.message || "Gagal memuat data penyiar dari server.");
     }
   }
 
   function renderPenyiarDashboard() {
-    const activeList = penyiarJadwalList.filter((s) => s.status_kehadiran !== "Selesai");
+    const today = getLocalDateStr();
+    const nonSelesai = penyiarJadwalList.filter((s) => s.status_kehadiran !== "Selesai");
+    // Pisahkan jadwal aktif (hari ini / mendatang / On Air / Pending) dari jadwal lama yang sudah terlewat
+    const activeList = nonSelesai.filter((s) => {
+      const tgl = s.tanggal ? String(s.tanggal).split("T")[0] : "";
+      return s.status_kehadiran === "On Air" || s.status_kehadiran === "Pending" || !tgl || tgl >= today;
+    });
+    const expiredList = nonSelesai.filter((s) => {
+      const tgl = s.tanggal ? String(s.tanggal).split("T")[0] : "";
+      return s.status_kehadiran !== "On Air" && s.status_kehadiran !== "Pending" && tgl && tgl < today;
+    });
+
     const currentLive = activeList.find((s) => s.status_kehadiran === "On Air");
 
     const onAirCard = document.getElementById("penyiarOnAirCard");
     const finishBtn = document.getElementById("penyiarFinishActiveBtn");
     if (currentLive) {
       onAirCard.classList.add("is-live");
-      document.getElementById("penyiarOnAirBadge").textContent = "SEDANG ON AIR";
+      document.getElementById("penyiarOnAirBadge").textContent = "● On Air";
       document.getElementById("penyiarOnAirShow").textContent = currentLive.nama_acara || "Program Siaran";
-      document.getElementById("penyiarOnAirSub").textContent = `🕒 ${currentLive.waktu || "-"} WIB · Live Chat Pendengar aktif`;
+      document.getElementById("penyiarOnAirSub").textContent = `${currentLive.waktu || "-"} WIB · Sesi sedang berlangsung`;
       finishBtn.hidden = false;
       finishBtn.onclick = () => openNaskahModal(currentLive);
       startOnAirTimer();
     } else {
       onAirCard.classList.remove("is-live");
-      document.getElementById("penyiarOnAirBadge").textContent = "STANDBY STUDIO";
-      document.getElementById("penyiarOnAirShow").textContent = "Belum ada sesi On Air aktif";
-      document.getElementById("penyiarOnAirSub").textContent = "Klik tombol status pada jadwal di bawah untuk memulai On Air.";
+      document.getElementById("penyiarOnAirBadge").textContent = "Standby";
+      document.getElementById("penyiarOnAirShow").textContent = "Tidak ada sesi On Air aktif";
+      document.getElementById("penyiarOnAirSub").textContent = "Pilih jadwal hari ini di bawah untuk mulai siaran.";
       finishBtn.hidden = true;
       stopOnAirTimer();
     }
 
     const jadwalEl = document.getElementById("penyiarJadwalList");
     if (activeList.length === 0) {
-      jadwalEl.innerHTML = '<div class="empty-state">Belum ada jadwal aktif di database.</div>';
+      jadwalEl.innerHTML = '<div class="empty-state">Tidak ada jadwal aktif hari ini atau mendatang.</div>';
     } else {
       jadwalEl.innerHTML = activeList
         .map((s) => {
           const status = s.status_kehadiran || "Proses";
           const statusClass = status === "On Air" ? "onair" : status === "Pending" ? "pending" : "proses";
-          const btnLabel = status === "On Air" ? "Akhiri Sesi ✅" : status === "Pending" ? "Pending ⏳" : "Mulai On Air 🎙️";
+          const btnLabel = status === "On Air" ? "Akhiri" : status === "Pending" ? "Pending" : "Mulai On Air";
           return `
             <article class="prog-card ${status === "On Air" ? "active-now" : ""}">
               <div class="prog-top">
@@ -834,7 +848,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 </button>
               </div>
               <div class="prog-footer">
-                <span>🗓️ ${escapeHtml(s.tanggal)} · 🕒 ${escapeHtml(s.waktu)}</span>
+                <span>${escapeHtml(s.tanggal)} · ${escapeHtml(s.waktu)} WIB</span>
                 <span class="day-tag">${escapeHtml(status)}</span>
               </div>
             </article>
@@ -848,7 +862,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const item = activeList.find((x) => Number(x.id) === id);
           if (!item) return;
           if (item.status_kehadiran === "Pending") {
-            showToast("Jadwal ini masih Pending menunggu persetujuan Admin.");
+            showToast("Jadwal masih menunggu persetujuan Admin.");
             return;
           }
           if (item.status_kehadiran === "On Air") {
@@ -865,7 +879,7 @@ document.addEventListener("DOMContentLoaded", () => {
               }),
             });
             if (json.status === "sukses") {
-              showToast("Status berhasil diubah menjadi ON AIR di database!");
+              showToast("Status diubah menjadi On Air!");
               fetchPenyiarDashboard();
               refreshPublicSchedule();
             } else {
@@ -876,6 +890,30 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         });
       });
+    }
+
+    // Jadwal Terlewat (lama) dipisahkan rapi agar tidak menyangkut di jadwal aktif
+    const expiredBox = document.getElementById("penyiarExpiredBox");
+    const expiredSummary = document.getElementById("penyiarExpiredSummary");
+    const expiredEl = document.getElementById("penyiarExpiredList");
+    if (expiredBox && expiredEl && expiredSummary) {
+      expiredBox.hidden = expiredList.length === 0;
+      expiredSummary.textContent = `Jadwal Terlewat (${expiredList.length})`;
+      expiredEl.innerHTML = expiredList
+        .map(
+          (s) => `
+          <article class="prog-card">
+            <div class="prog-top">
+              <div class="prog-name">${escapeHtml(s.nama_acara)}</div>
+              <span class="status-action-btn expired">Terlewat</span>
+            </div>
+            <div class="prog-footer">
+              <span>${escapeHtml(s.tanggal)} · ${escapeHtml(s.waktu)} WIB</span>
+            </div>
+          </article>
+        `
+        )
+        .join("");
     }
 
     const riwayatEl = document.getElementById("penyiarRiwayatList");
@@ -1018,15 +1056,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  const penyiarChatModal = document.getElementById("penyiarChatModal");
-  document.getElementById("penyiarOpenChatBtn")?.addEventListener("click", () => {
-    refreshPublicChats();
-    penyiarChatModal.hidden = false;
-  });
-  document.getElementById("closePenyiarChatX")?.addEventListener("click", () => (penyiarChatModal.hidden = true));
-  penyiarChatModal.addEventListener("click", (e) => {
-    if (e.target === penyiarChatModal) penyiarChatModal.hidden = true;
-  });
   document.getElementById("penyiarOpenCalBtn")?.addEventListener("click", () => {
     switchAppView("public");
     setMobileView("jadwal");
@@ -1055,7 +1084,13 @@ document.addEventListener("DOMContentLoaded", () => {
       ]);
 
       reviewList = Array.isArray(ulasanRes.data) ? ulasanRes.data : [];
-      adminPenyiarStats = Array.isArray(statRes.data) ? statRes.data : [];
+      adminPenyiarStats = (Array.isArray(statRes.data) ? statRes.data : [])
+        .filter((p) => String(p.nama || "").trim().toLowerCase() !== "admin")
+        .map((p) => ({
+          ...p,
+          nama: String(p.nama || "").trim(),
+          universitas: String(p.universitas || "Kampus Mitra").replace(/[\r\n]+/g, " ").trim() || "Kampus Mitra",
+        }));
       programList = Array.isArray(progRes.program) ? progRes.program : [];
       jadwalGlobalList = Array.isArray(globalRes.data) ? globalRes.data : [];
       adminPengajuanList = Array.isArray(pengajuanRes.data) ? pengajuanRes.data : [];
@@ -1072,7 +1107,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ? (reviewList.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviewList.length).toFixed(1)
         : "0.0";
 
-    document.getElementById("adminStatRating").textContent = `${avg} / 5`;
+    document.getElementById("adminStatRating").textContent = avg;
     document.getElementById("adminStatUlasan").textContent = String(reviewList.length);
     document.getElementById("adminStatPending").textContent = String(adminPengajuanList.length);
     document.getElementById("adminStatPenyiar").textContent = String(adminPenyiarStats.length);
