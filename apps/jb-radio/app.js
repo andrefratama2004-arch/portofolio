@@ -947,20 +947,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const riwayatEl = document.getElementById("penyiarRiwayatList");
     if (penyiarRiwayatList.length === 0) {
-      riwayatEl.innerHTML = '<div class="empty-state">Belum ada riwayat siaran selesai di database.</div>';
+      riwayatEl.innerHTML = '<div class="empty-state">Belum ada riwayat siaran selesai.</div>';
     } else {
       riwayatEl.innerHTML = penyiarRiwayatList
         .map((s) => {
+          const catatanBersih = String(s.catatan_penyiar || "-")
+            .replace(/Tgl:\s*[\d-]+\s*\|\s*/gi, "")
+            .trim();
           const fileLink = s.file_laporan
-            ? `<a href="${API_URL}/uploads/${encodeURIComponent(s.file_laporan)}" target="_blank" rel="noopener" style="color: var(--emerald); font-size:12px; font-weight:700; display:inline-block; margin-top:6px;">📄 Buka Naskah (${escapeHtml(s.file_laporan)})</a>`
-            : "";
+            ? `<a href="${API_URL}/uploads/${encodeURIComponent(s.file_laporan)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 12px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:12px;font-weight:700;text-decoration:none;">Buka Naskah (${escapeHtml(s.file_laporan)}) &rarr;</a>`
+            : `<span style="display:inline-block;margin-top:6px;font-size:11.5px;color:#94a3b8;">Tidak ada file naskah</span>`;
           return `
             <div class="feed-card">
               <div class="feed-top">
-                <strong>📻 ${escapeHtml(s.nama_acara)}</strong>
-                <span class="status-action-btn selesai">Selesai ✅</span>
+                <strong style="color:#022c22;">${escapeHtml(s.nama_acara)}</strong>
+                <span class="status-action-btn selesai">Selesai</span>
               </div>
-              <p class="feed-body">🗓️ ${escapeHtml(s.tanggal)} · 🕒 ${escapeHtml(s.waktu)}<br/>📝 ${escapeHtml(s.catatan_penyiar || "-")}</p>
+              <p class="feed-body">${escapeHtml(s.tanggal)} · ${escapeHtml(s.waktu)} WIB<br/>${escapeHtml(catatanBersih || "-")}</p>
               ${fileLink}
             </div>
           `;
