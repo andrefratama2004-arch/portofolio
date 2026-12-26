@@ -1,5 +1,5 @@
-const CACHE_NAME = "jbradio-pwa-v9";
-const STATIC_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./jbradio-logo.png", "./app-icon.png"];
+const CACHE_NAME = "jbradio-pwa-v14";
+const STATIC_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./mini-studio.js", "./jbradio-logo.png", "./app-icon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -29,11 +29,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first (no-store untuk halaman HTML agar PWA selalu langsung dapat tampilan terbaru)
-  const reqToFetch =
-    event.request.mode === "navigate"
-      ? new Request(event.request.url, { cache: "no-store" })
-      : event.request;
+  // Network-first dengan cache: "no-store" agar semua HP (Android & iPhone) selalu langsung dapat update terbaru
+  const reqToFetch = new Request(event.request.url, { cache: "no-store" });
 
   event.respondWith(
     fetch(reqToFetch)
